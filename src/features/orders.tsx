@@ -1,0 +1,1129 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import {
+  Utensils,
+  Image,
+  LockKeyhole,
+  LockKeyholeOpen,
+  History,
+  Plus,
+  Check,
+  Pencil,
+  Trash2,
+  ShoppingBag,
+  Settings2,
+  FileCheck2,
+  ClipboardList,
+  Coffee,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Avatar,
+  AvatarStack,
+  Choice,
+  Empty,
+  Info,
+  Modal,
+  PageHeading,
+  Status,
+  SubmitButton,
+} from '@/components/shared'
+import { useApp } from '@/lib/use-app'
+import {
+  canEditOrder,
+  canManage,
+  freezeRound,
+  money,
+  orderTotal,
+  reopenRound,
+  restaurantTotal,
+  shortDate,
+  split,
+  toCents,
+  validateExpense,
+  type Data,
+  type Expense,
+  type MenuItem,
+  type Order,
+  type Restaurant,
+} from '@/lib/domain'
+import { NewButton, OrderForm, RestaurantForm } from './forms'
+
+function auditEntry(
+  restaurantId: string,
+  actorId: string,
+  action: string,
+  before: string,
+  after: string,
+  reason: string,
+) {
+  return {
+    id: crypto.randomUUID(),
+    restaurantId,
+    actorId,
+    action,
+    before,
+    after,
+    reason,
+    time: new Date().toISOString(),
+  }
+}
+function orderDescription(o: Order) {
+  return `${o.name} × ${o.quantity} · ${money(orderTotal(o))}${o.sugar ? ` · ${o.sugar}/${o.ice}` : ''} · ${o.note || '無備註'}`
+}
+export function OrdersPage() {
+  const { data, activityId } = useApp(),
+    navigate = useNavigate()
+  const search = useSearch({ strict: false }) as { restaurant?: string }
+  const restaurants = data.restaurants.filter((r) => r.activityId === activityId)
+  const selected = restaurants.find((r) => r.id === search.restaurant) || restaurants[0]
+  return (
+    <>
+      <PageHeading
+        title="好吃的，一起點。"
+        subtitle="自己的餐點自己選，想分享的再一起分。"
+        action={<NewButton />}
+      />
+      {restaurants.length ? (
+        <>
+          <div className="restaurant-tabs" aria-label="選擇餐廳">
+            {restaurants.map((r) => (
+              <button
+                key={r.id}
+                className={r.id === selected.id ? 'active' : ''}
+                onClick={() => void navigate({ to: '/orders', search: { restaurant: r.id } })}
+              >
+                <span className="restaurant-tab-icon">
+                  {r.title.includes('飲料') ? <Coffee /> : <Utensils />}
+                </span>
+                <span>
+                  {r.name}
+                  <small>
+                    {shortDate(r.date)} · {r.title}
+                  </small>
+                </span>
+                {r.locked ? <LockKeyhole className="size-4" /> : <span className="open-dot" />}
+              </button>
+            ))}
+          </div>
+          <RestaurantOrders key={selected.id} restaurant={selected} />
+        </>
+      ) : (
+        <div className="surface">
+          <Empty
+            icon={Utensils}
+            title="想吃什麼呢？"
+            description="先發起點餐，再加入店家菜單，大家就能開始選餐。"
+            action={<NewButton />}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
+  const { data, memberId, update, pending } = useApp()
+  const manager = canManage(data, r, memberId)
+  const [view, setView] = useState('mine'),
+    [editing, setEditing] = useState<{ item: MenuItem; order?: Order } | null>(null)
+  const [settings, setSettings] = useState(false),
+    [menuView, setMenuView] = useState(false),
+    [log, setLog] = useState(false),
+    [lock, setLock] = useState(false),
+    [summary, setSummary] = useState(false),
+    [billing, setBilling] = useState(false),
+    [importing, setImporting] = useState(false)
+  const [menuEdit, setMenuEdit] = useState<MenuItem | 'new' | null>(null),
+    [cancelling, setCancelling] = useState<Order | null>(null),
+    [reason, setReason] = useState('')
+  const menu = data.menu.filter((i) => i.restaurantId === r.id)
+  const orders = data.orders.filter((o) => o.restaurantId === r.id),
+    mine = orders.filter((o) => o.ownerId === memberId),
+    drafts = mine.filter((o) => !o.submitted && !o.cancelled)
+  const shown = view === 'mine' ? mine : orders.filter((o) => o.submitted),
+    subtotal = restaurantTotal(data, r.id)
+  const myEstimated = orders
+    .filter((o) => o.submitted && !o.cancelled && o.participantIds.includes(memberId))
+    .reduce(
+      (s, o) =>
+        s +
+        (split(orderTotal(o) + Math.round((orderTotal(o) * r.serviceRate) / 100), o.participantIds).find(
+          (x) => x.memberId === memberId,
+        )?.amount || 0),
+      0,
+    )
+  const billed = data.expenses.some((e) => e.restaurantId === r.id)
+  async function sendOrders() {
+    try {
+      await update((current) => {
+        const restaurant = current.restaurants.find((x) => x.id === r.id)!
+        if (restaurant.locked || !restaurant.memberIds.includes(memberId)) throw new Error('目前不接受點餐。')
+        const ready = current.orders.filter(
+          (o) => o.restaurantId === r.id && o.ownerId === memberId && !o.submitted && !o.cancelled,
+        )
+        if (!ready.length) throw new Error('目前沒有尚未送出的餐點。')
+        return {
+          ...current,
+          orders: current.orders.map((o) =>
+            ready.some((x) => x.id === o.id) ? { ...o, submitted: true, round: restaurant.round } : o,
+          ),
+          audit: [
+            auditEntry(
+              r.id,
+              memberId,
+              '送出點餐',
+              '尚未送出',
+              ready.map(orderDescription).join('；'),
+              `第 ${restaurant.round} 輪點餐`,
+            ),
+            ...current.audit,
+          ],
+        }
+      }, `已送出 ${drafts.length} 項餐點`)
+    } catch {
+      /* Error shown by shared mutation handler. */
+    }
+  }
+  async function changeRound(reopen: boolean) {
+    try {
+      await update(
+        (current) => {
+          const next = reopen ? reopenRound(current, r.id, memberId) : freezeRound(current, r.id, memberId)
+          return {
+            ...next,
+            audit: [
+              auditEntry(
+                r.id,
+                memberId,
+                reopen ? `重新開放第 ${r.round + 1} 輪` : `鎖定第 ${r.round} 輪`,
+                reopen ? '已鎖定' : '點餐開放中',
+                reopen ? '接受新加點，原單仍鎖定' : '本輪已送出餐點維持鎖定',
+                reopen ? '重新開放加點' : '準備向店家送單',
+              ),
+              ...current.audit,
+            ],
+          }
+        },
+        reopen ? '已開放加點，原單維持鎖定' : '已鎖定本輪點餐',
+      )
+      setLock(false)
+    } catch {
+      /* Shared error toast. */
+    }
+  }
+  async function cancel() {
+    if (!cancelling) return
+    const required = cancelling.submitted && (cancelling.frozen || cancelling.ownerId !== memberId)
+    if (required && !reason.trim()) {
+      toast.error('請填寫取消原因')
+      return
+    }
+    try {
+      await update(
+        (current) => {
+          const original = current.orders.find((o) => o.id === cancelling.id)!
+          const restaurant = current.restaurants.find((x) => x.id === r.id)!
+          if (!canEditOrder(current, restaurant, original, memberId))
+            throw new Error('這筆餐點目前不可修改。')
+          return {
+            ...current,
+            orders: original.submitted
+              ? current.orders.map((o) => (o.id === original.id ? { ...o, cancelled: true } : o))
+              : current.orders.filter((o) => o.id !== original.id),
+            audit: original.submitted
+              ? [
+                  auditEntry(
+                    r.id,
+                    memberId,
+                    '取消餐點',
+                    orderDescription(original),
+                    '已取消，不納入訂餐金額',
+                    reason || '調整自己的點餐',
+                  ),
+                  ...current.audit,
+                ]
+              : current.audit,
+          }
+        },
+        cancelling.submitted ? '已取消餐點，原紀錄仍保留' : '已刪除草稿',
+      )
+      setCancelling(null)
+    } catch {
+      /* Shared error toast. */
+    }
+  }
+  function row(o: Order) {
+    const owner = data.members.find((m) => m.id === o.ownerId),
+      editable = canEditOrder(data, r, o, memberId)
+    return (
+      <article className={'order-record ' + (o.cancelled ? 'cancelled' : '')} key={o.id}>
+        <div className="order-record-heading">
+          <div>
+            <h3>
+              {o.name}
+              <span>× {o.quantity}</span>
+            </h3>
+            <p>
+              <Avatar member={owner} small />
+              {owner?.name} · 第 {o.round} 輪
+            </p>
+          </div>
+          <Status tone={o.cancelled ? 'red' : o.frozen ? 'neutral' : o.submitted ? 'green' : 'amber'}>
+            {o.cancelled ? '已取消' : o.frozen ? '已鎖定' : o.submitted ? '已送出' : '草稿'}
+          </Status>
+        </div>
+        <p className="order-details">
+          {o.sugar && `${o.sugar} / ${o.ice} · `}
+          {o.participantIds.length === 1
+            ? '個人獨享'
+            : `共享：${o.participantIds.map((id) => data.members.find((m) => m.id === id)?.name).join('、')}`}
+          {o.note && (
+            <>
+              <br />
+              備註：{o.note}
+            </>
+          )}
+        </p>
+        <div className="order-record-bottom">
+          <strong>{money(orderTotal(o))}</strong>
+          {editable && (
+            <div>
+              <Button
+                variant="ghost"
+                aria-label={`編輯${o.name}`}
+                onClick={() => {
+                  const item = menu.find((i) => i.id === o.itemId)
+                  if (item) setEditing({ item, order: o })
+                }}
+              >
+                <Pencil />
+                編輯
+              </Button>
+              <Button
+                variant="ghost"
+                aria-label={`取消${o.name}`}
+                onClick={() => {
+                  setReason('')
+                  setCancelling(o)
+                }}
+              >
+                <Trash2 />
+              </Button>
+            </div>
+          )}
+          {o.frozen && !manager && !o.cancelled && (
+            <span className="lock-label">
+              <LockKeyhole />
+              原單已固定
+            </span>
+          )}
+        </div>
+      </article>
+    )
+  }
+  return (
+    <>
+      <section className="surface restaurant-header">
+        <div className="restaurant-header-top">
+          <span className="restaurant-large-icon">
+            <Utensils />
+          </span>
+          <div>
+            <div className="restaurant-heading">
+              <h2>{r.name}</h2>
+              <Status tone={r.locked ? 'neutral' : 'green'}>
+                {r.locked ? '暫停點餐' : `第 ${r.round} 輪${r.round > 1 ? '加點' : '點餐'}中`}
+              </Status>
+              {billed && <Status tone="green">已核算入帳</Status>}
+            </div>
+            <p>
+              {shortDate(r.date)} · {r.memberIds.length} 人參與 ·{' '}
+              {r.serviceRate ? `${r.serviceRate}% 服務費` : '無服務費'}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setMenuView(true)}>
+            <Image />
+            原始菜單
+          </Button>
+        </div>
+        <div className="restaurant-header-bottom">
+          <div className="restaurant-people">
+            <AvatarStack ids={r.memberIds} />
+            <span>
+              {data.members.find((m) => m.id === r.creatorId)?.name}建立 ·{' '}
+              {r.payerId ? data.members.find((m) => m.id === r.payerId)?.name + '代付' : '代付者待確認'}
+            </span>
+          </div>
+          <div className="restaurant-actions">
+            {manager && (
+              <>
+                <Button variant="ghost" onClick={() => setSettings(true)}>
+                  <Settings2 />
+                  設定
+                </Button>
+                <Button variant="ghost" onClick={() => setSummary(true)}>
+                  <ClipboardList />
+                  彙總
+                </Button>
+                <Button variant="ghost" onClick={() => setBilling(true)} disabled={!r.locked || !subtotal}>
+                  <FileCheck2 />
+                  核算
+                </Button>
+              </>
+            )}
+            <Button variant="ghost" onClick={() => setLog(true)}>
+              <History />
+              紀錄
+            </Button>
+            {manager && (
+              <Button
+                variant={r.locked ? 'default' : 'outline'}
+                onClick={() => (r.locked ? void changeRound(true) : setLock(true))}
+                disabled={pending}
+              >
+                {r.locked ? <LockKeyholeOpen /> : <LockKeyhole />}
+                {r.locked ? '開放加點' : '鎖定點餐'}
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+      <div className="round-notice">
+        <span className={'round-icon ' + (r.locked ? 'neutral' : '')}>
+          {r.locked ? <LockKeyhole /> : <Utensils />}
+        </span>
+        <div>
+          <strong>
+            {r.locked
+              ? '點餐已鎖定，休息一下等上菜。'
+              : r.round > 1
+                ? '想再來一份？第 ' + r.round + ' 輪加點開放中。'
+                : '點餐開放中，選一份喜歡的吧。'}
+          </strong>
+          <p>
+            {r.locked
+              ? '原單由主揪與餐廳建立者管理，重新開放後可以新增餐點。'
+              : r.round > 1
+                ? '先前鎖定的原單保持不變，新加點會另外記錄。'
+                : '送出後、鎖定前，可以自由調整自己的餐點。'}
+          </p>
+        </div>
+      </div>
+      <div className="ordering-layout">
+        <section>
+          <div className="menu-toolbar">
+            <h2>菜單品項</h2>
+            {manager && (
+              <div className="inline-actions">
+                <Button variant="ghost" onClick={() => setImporting(true)}>
+                  <Image />
+                  匯入菜單
+                </Button>
+                <Button variant="outline" onClick={() => setMenuEdit('new')}>
+                  <Plus />
+                  品項
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="menu-items">
+            {menu.map((item) => (
+              <article className={'menu-item ' + (!item.available ? 'unavailable' : '')} key={item.id}>
+                <div className="menu-item-top">
+                  <span className="tiny-label">{item.category}</span>
+                  {manager && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`編輯${item.name}品項`}
+                      onClick={() => setMenuEdit(item)}
+                    >
+                      <Pencil />
+                    </Button>
+                  )}
+                </div>
+                <h3>{item.name}</h3>
+                <p>
+                  {item.drink
+                    ? '可選糖冰・可填特殊要求'
+                    : item.category === '一起分享'
+                      ? '好東西，和朋友一起分享'
+                      : '個人獨享或指定成員共享'}
+                </p>
+                <div className="menu-item-bottom">
+                  <strong>{money(item.price)}</strong>
+                  <Button
+                    variant="outline"
+                    aria-label={`點選${item.name}`}
+                    onClick={() => setEditing({ item })}
+                    disabled={!item.available || r.locked || !r.memberIds.includes(memberId)}
+                  >
+                    <Plus />
+                    {item.available ? '' : '已售完'}
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+          {!menu.length && (
+            <div className="surface">
+              <Empty
+                icon={Utensils}
+                title="先把菜單放進來"
+                description="這個階段可手動新增品項，或使用示範資料進行 UI 調整。"
+                action={
+                  manager && (
+                    <Button onClick={() => setMenuEdit('new')}>
+                      <Plus />
+                      新增餐點
+                    </Button>
+                  )
+                }
+              />
+            </div>
+          )}
+        </section>
+        <section className="surface order-cart">
+          <div className="cart-heading">
+            <div>
+              <ShoppingBag />
+              <h2>點餐紀錄</h2>
+            </div>
+            <span>{mine.filter((o) => !o.cancelled).length} 項</span>
+          </div>
+          <div className="filter-tabs compact">
+            <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>
+              我的點餐
+            </button>
+            <button className={view === 'all' ? 'active' : ''} onClick={() => setView('all')}>
+              大家的點餐
+            </button>
+          </div>
+          <div className="cart-estimate">
+            <span>我的已送出預估分攤</span>
+            <strong>{money(myEstimated)}</strong>
+            <small>含共享與服務費，核算後正式入帳</small>
+          </div>
+          <div className="order-records">
+            {shown.length ? (
+              shown.map(row)
+            ) : (
+              <Empty icon={ShoppingBag} title="還沒有餐點" description="從左側選一份喜歡的，先加入草稿。" />
+            )}
+          </div>
+          <div className="cart-footer">
+            <div>
+              <span>我的待送出草稿</span>
+              <strong>{drafts.length} 項</strong>
+            </div>
+            <Button onClick={() => void sendOrders()} disabled={pending || !drafts.length || r.locked}>
+              <Check />
+              送出本輪點餐
+            </Button>
+            {r.locked && drafts.length > 0 && <p>草稿未列入彙總，重新開放後可再送出。</p>}
+          </div>
+        </section>
+      </div>
+      {editing && (
+        <OrderForm
+          restaurant={r}
+          item={editing.item}
+          existing={editing.order}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {settings && <RestaurantForm existing={r} onClose={() => setSettings(false)} />}
+      {menuEdit && (
+        <MenuForm
+          restaurant={r}
+          item={menuEdit === 'new' ? undefined : menuEdit}
+          onClose={() => setMenuEdit(null)}
+        />
+      )}
+      {billing && <BillingForm restaurant={r} onClose={() => setBilling(false)} />}
+      <Modal
+        open={menuView}
+        onOpenChange={setMenuView}
+        title={r.name + '・原始菜單'}
+        description="保留原始菜單供大家對照；照片不會自動生成餐點。"
+      >
+        {(r.menuPhotos || []).map((photo, index) => (
+          <figure key={index}>
+            <figcaption>{photo.name}</figcaption>
+            <img className="original-menu" src={photo.url} alt={`${r.name}原始菜單第 ${index + 1} 張`} />
+            <a href={photo.url} target="_blank" rel="noopener noreferrer">
+              開啟原圖
+            </a>
+          </figure>
+        ))}
+        {r.menuUrl ? (
+          <img className="original-menu" src={r.menuUrl} alt={r.name + '示範原始菜單'} />
+        ) : (
+          !r.menuPhotos?.length && (
+            <Empty icon={Image} title="還沒有菜單照片" description="建立者可以匯入原始菜單，讓大家對照。" />
+          )
+        )}
+      </Modal>
+      <Modal
+        open={importing}
+        onOpenChange={setImporting}
+        title="匯入菜單"
+        description="前端預覽階段，先保留照片檢視與手動編輯流程。"
+      >
+        <Info tone="neutral">
+          <Image className="size-5 shrink-0" />
+          <span>
+            可選擇多張菜單照片，保存在此瀏覽器。OCR
+            尚未串接，請手動新增並核對品項與價格。為避免超出本機儲存容量，每張上限 500 KB、每間最多 4 張。
+          </span>
+        </Info>
+        <div className="field">
+          <label htmlFor="menu-photos">上傳原始菜單照片</label>
+          <Input
+            id="menu-photos"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            onChange={async (e) => {
+              const files = Array.from(e.target.files || [])
+              if (!files.length) return
+              if (
+                files.length + (r.menuPhotos?.length || 0) > 4 ||
+                files.some(
+                  (f) => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 500 * 1024,
+                )
+              ) {
+                toast.error('請選擇 JPG、PNG 或 WebP，每張上限 500 KB、每間最多 4 張。')
+                e.target.value = ''
+                return
+              }
+              try {
+                const photos = await Promise.all(
+                  files.map(
+                    (file) =>
+                      new Promise<{ name: string; url: string }>((resolve, reject) => {
+                        const reader = new FileReader()
+                        reader.onload = () => resolve({ name: file.name, url: String(reader.result) })
+                        reader.onerror = () => reject(new Error('照片讀取失敗'))
+                        reader.readAsDataURL(file)
+                      }),
+                  ),
+                )
+                await update((current) => {
+                  const latest = current.restaurants.find((x) => x.id === r.id)!
+                  if (!canManage(current, latest, memberId)) throw new Error('沒有菜單管理權限')
+                  if ((latest.menuPhotos?.length || 0) + photos.length > 4)
+                    throw new Error('每間最多 4 張照片')
+                  return {
+                    ...current,
+                    restaurants: current.restaurants.map((x) =>
+                      x.id === r.id ? { ...x, menuPhotos: [...(x.menuPhotos || []), ...photos] } : x,
+                    ),
+                  }
+                }, '已儲存菜單照片；請接著新增品項')
+                setImporting(false)
+                setMenuView(true)
+              } catch {
+                toast.error('無法儲存照片，請縮小圖片後再試。')
+              }
+            }}
+          />
+        </div>
+        <div className="form-footer">
+          <Button
+            onClick={() => {
+              setImporting(false)
+              setMenuEdit('new')
+            }}
+          >
+            手動新增品項
+          </Button>
+        </div>
+      </Modal>
+      <Modal
+        open={lock}
+        onOpenChange={setLock}
+        title={`鎖定第 ${r.round} 輪點餐？`}
+        description="鎖定已送出的餐點，並暫停新增。"
+      >
+        <div className="form-stack">
+          <Info>未送出的草稿不會列入彙總。重新開放時會進入下一輪，原單不會解鎖。</Info>
+          <div className="form-footer">
+            <Button variant="outline" onClick={() => setLock(false)}>
+              先不要
+            </Button>
+            <Button onClick={() => void changeRound(false)} disabled={pending}>
+              <LockKeyhole />
+              確認鎖定
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      <Modal
+        open={!!cancelling}
+        onOpenChange={(open) => !open && setCancelling(null)}
+        title={cancelling?.submitted ? '取消這份餐點？' : '刪除這份草稿？'}
+        description={cancelling?.name}
+      >
+        <div className="form-stack">
+          {cancelling?.submitted && (
+            <>
+              <Info tone="neutral">取消後不列入有效訂餐金額，原紀錄與異動原因仍會保留。</Info>
+              <div className="field">
+                <label htmlFor="cancel-reason">
+                  取消原因{cancelling.frozen || cancelling.ownerId !== memberId ? '・必填' : '・選填'}
+                </label>
+                <Textarea
+                  id="cancel-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="例如：店家售完、餐點未到"
+                />
+              </div>
+            </>
+          )}
+          <div className="form-footer">
+            <Button variant="outline" onClick={() => setCancelling(null)}>
+              保留餐點
+            </Button>
+            <Button variant="destructive" onClick={() => void cancel()} disabled={pending}>
+              確認{cancelling?.submitted ? '取消' : '刪除'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      <Modal
+        open={summary}
+        onOpenChange={setSummary}
+        title="店家訂餐彙總"
+        description="只列入有效、已送出的餐點，草稿與取消餐點不計。"
+        wide
+      >
+        <div className="form-stack">
+          {orders
+            .filter((o) => o.submitted && !o.cancelled)
+            .map((o) => (
+              <div className="summary-order" key={o.id}>
+                <div>
+                  <Status>第 {o.round} 輪</Status>
+                  <h3>
+                    {o.name} × {o.quantity}
+                  </h3>
+                  <p>
+                    {data.members.find((m) => m.id === o.ownerId)?.name} · {o.sugar && `${o.sugar}/${o.ice}`}{' '}
+                    {o.note}
+                  </p>
+                </div>
+                <strong>{money(orderTotal(o))}</strong>
+              </div>
+            ))}
+          <div className="amount-preview">
+            <span>餐點小計</span>
+            <strong>{money(subtotal)}</strong>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => {
+              const text = orders
+                .filter((o) => o.submitted && !o.cancelled)
+                .map((o) => `第${o.round}輪 ${orderDescription(o)}`)
+                .join('\n')
+              void navigator.clipboard
+                .writeText(text)
+                .then(() => toast.success('已複製訂餐彙總'))
+                .catch(() => toast.error('無法自動複製，請手動選取內容。'))
+            }}
+          >
+            複製訂餐彙總
+          </Button>
+        </div>
+      </Modal>
+      <Modal
+        open={log}
+        onOpenChange={setLog}
+        title="每一次修改，都有跡可循。"
+        description="餐廳設定、點餐、鎖定與取消的異動紀錄。"
+        wide
+      >
+        <div className="audit-list">
+          {data.audit
+            .filter((a) => a.restaurantId === r.id)
+            .map((a) => (
+              <article key={a.id}>
+                <span className="audit-dot" />
+                <div className="audit-top">
+                  <strong>{a.action}</strong>
+                  <span>
+                    {new Date(a.time).toLocaleString('zh-TW', {
+                      timeZone: 'Asia/Taipei',
+                      month: '2-digit',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <p>
+                  {data.members.find((m) => m.id === a.actorId)?.name} · {a.reason}
+                </p>
+                <div className="audit-diff">
+                  <span>修改前</span>
+                  <p>{a.before}</p>
+                  <span>修改後</span>
+                  <p>{a.after}</p>
+                </div>
+              </article>
+            ))}
+          {!data.audit.some((a) => a.restaurantId === r.id) && (
+            <Empty
+              icon={History}
+              title="還沒有異動紀錄"
+              description="送出、鎖定或修正點餐後，紀錄會出現在這裡。"
+            />
+          )}
+        </div>
+      </Modal>
+    </>
+  )
+}
+function MenuForm({
+  restaurant: r,
+  item,
+  onClose,
+}: {
+  restaurant: Restaurant
+  item?: MenuItem
+  onClose: () => void
+}) {
+  const { memberId, update } = useApp()
+  const [name, setName] = useState(item?.name || ''),
+    [price, setPrice] = useState(item ? String(item.price / 100) : ''),
+    [category, setCategory] = useState(item?.category || '主食'),
+    [available, setAvailable] = useState(item?.available ?? true),
+    [reason, setReason] = useState(''),
+    [error, setError] = useState('')
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    try {
+      const amount = toCents(price)
+      if (!name.trim() || (item && !reason.trim())) throw new Error('請填寫品項名稱與修改原因。')
+      await update((current) => {
+        if (!canManage(current, r, memberId)) throw new Error('沒有菜單管理權限')
+        const next: MenuItem = {
+          id: item?.id || crypto.randomUUID(),
+          restaurantId: r.id,
+          name: name.trim(),
+          price: amount,
+          category,
+          drink: category === '飲料',
+          available,
+        }
+        return {
+          ...current,
+          menu: item ? current.menu.map((i) => (i.id === item.id ? next : i)) : [...current.menu, next],
+          audit: [
+            auditEntry(
+              r.id,
+              memberId,
+              item ? '編輯菜單品項' : '新增菜單品項',
+              item ? `${item.name}・${money(item.price)}` : '尚未建立',
+              `${name}・${money(amount)}・${available ? '供應中' : '售完'}`,
+              reason || '建立菜單',
+            ),
+            ...current.audit,
+          ],
+        }
+      }, '已更新菜單，既有點餐保留原單價')
+      onClose()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '無法儲存')
+    }
+  }
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={item ? '編輯菜單品項' : '新增菜單品項'}
+      description="品項更新只影響後續點餐，既有訂單會保留原單價。"
+    >
+      <form className="form-stack" onSubmit={submit}>
+        <div className="field">
+          <label htmlFor="item-name">品項名稱</label>
+          <Input
+            id="item-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            maxLength={80}
+          />
+        </div>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="item-price">單價</label>
+            <Input
+              id="item-price"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              inputMode="decimal"
+              required
+            />
+          </div>
+          <Choice
+            label="分類"
+            value={category}
+            onChange={setCategory}
+            options={['主食', '一起分享', '飲料', '其他'].map((value) => ({ value, label: value }))}
+          />
+        </div>
+        <label className="check-line">
+          <Checkbox checked={available} onCheckedChange={(checked) => setAvailable(!!checked)} />
+          目前可以點餐
+        </label>
+        {item && (
+          <div className="field">
+            <label htmlFor="menu-reason">修改原因</label>
+            <Textarea id="menu-reason" value={reason} onChange={(e) => setReason(e.target.value)} required />
+          </div>
+        )}
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="form-footer">
+          <Button type="button" variant="outline" onClick={onClose}>
+            取消
+          </Button>
+          <SubmitButton>儲存品項</SubmitButton>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+function buildShares(data: Data, r: Restaurant, total: number) {
+  const base: Record<string, number> = {}
+  for (const order of data.orders.filter((o) => o.restaurantId === r.id && o.submitted && !o.cancelled))
+    for (const a of split(orderTotal(order), order.participantIds))
+      base[a.memberId] = (base[a.memberId] || 0) + a.amount
+  const ids = Object.keys(base).filter((id) => base[id] > 0)
+  return split(
+    total,
+    ids,
+    ids.map((id) => base[id]),
+  )
+}
+function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClose: () => void }) {
+  const { data, activityId, memberId, update } = useApp(),
+    existing = data.expenses.find((e) => e.restaurantId === r.id)
+  const subtotal = restaurantTotal(data, r.id),
+    estimated = subtotal + Math.round((subtotal * r.serviceRate) / 100)
+  const [amount, setAmount] = useState(String((existing?.total ?? estimated) / 100)),
+    [payer, setPayer] = useState(existing?.payers[0]?.memberId || r.payerId || ''),
+    [note, setNote] = useState(existing?.note || ''),
+    [extraPayers, setExtraPayers] = useState(
+      (existing?.payers.slice(1) || []).map((p) => ({
+        memberId: p.memberId,
+        amount: String(p.amount / 100),
+      })),
+    ),
+    [manualShares, setManualShares] = useState(false),
+    [shareAmounts, setShareAmounts] = useState<Record<string, string>>({}),
+    [error, setError] = useState('')
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    try {
+      const total = toCents(amount)
+      const others = extraPayers.map((p) => ({ memberId: p.memberId, amount: toCents(p.amount) }))
+      const primaryAmount = total - others.reduce((sum, p) => sum + p.amount, 0)
+      if (primaryAmount < 0) throw new Error('代付合計不可超過實付總額。')
+      if (!payer) throw new Error('請選擇實際代付者。')
+      if (!total || (existing && !note.trim())) throw new Error('請填寫實付金額與核算備註。')
+      await update((current) => {
+        const restaurant = current.restaurants.find((x) => x.id === r.id)!
+        if (!canManage(current, restaurant, memberId) || !restaurant.locked)
+          throw new Error('請先鎖定點餐，並確認管理權限。')
+        const record: Expense = {
+          id: existing?.id || crypto.randomUUID(),
+          restaurantId: r.id,
+          activityId,
+          name: r.name + '・' + r.title,
+          category: '餐飲',
+          date: r.date,
+          base: total,
+          service: 0,
+          total,
+          payers: [{ memberId: payer, amount: primaryAmount }, ...others],
+          shares: manualShares
+            ? r.memberIds.map((memberId) => ({ memberId, amount: toCents(shareAmounts[memberId] || '0') }))
+            : buildShares(current, r, total),
+          creatorId: memberId,
+          note: note || `依餐點與共享名單分攤，含服務費 ${r.serviceRate}%。`,
+        }
+        validateExpense(record)
+        return {
+          ...current,
+          expenses: existing
+            ? current.expenses.map((e) => (e.id === existing.id ? record : e))
+            : [record, ...current.expenses],
+          restaurants: current.restaurants.map((x) => (x.id === r.id ? { ...x, payerId: payer } : x)),
+          audit: [
+            auditEntry(
+              r.id,
+              memberId,
+              existing ? '重新核算帳單' : '確認實付帳單',
+              existing ? money(existing.total) : '點餐預估 ' + money(estimated),
+              '正式入帳 ' + money(total),
+              note || '核對店家帳單',
+            ),
+            ...current.audit,
+          ],
+        }
+      }, '帳單已納入分帳，已確認還款會保留')
+      onClose()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '無法核算')
+    }
+  }
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="核對餐廳帳單"
+      description="以實際帳單為準，確認後才納入活動結算。"
+    >
+      <form className="form-stack" onSubmit={submit}>
+        <div className="detail-lines">
+          <div>
+            <span>餐點小計</span>
+            <strong>{money(subtotal)}</strong>
+          </div>
+          <div>
+            <span>預估服務費</span>
+            <strong>{money(estimated - subtotal)}</strong>
+          </div>
+          <div>
+            <span>預估總額</span>
+            <strong>{money(estimated)}</strong>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="bill-total">實際付款總額（含服務費／折扣）</label>
+          <Input
+            id="bill-total"
+            value={amount}
+            inputMode="decimal"
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </div>
+        <Choice
+          label="實際代付者"
+          value={payer}
+          onChange={setPayer}
+          options={data.activities
+            .find((a) => a.id === activityId)!
+            .memberIds.map((value) => ({ value, label: data.members.find((m) => m.id === value)!.name }))}
+        />
+        {extraPayers.map((p, index) => (
+          <div className="form-stack" key={index}>
+            <Choice
+              label={`其他代付者 ${index + 1}`}
+              value={p.memberId}
+              onChange={(value) =>
+                setExtraPayers(extraPayers.map((x, i) => (i === index ? { ...x, memberId: value } : x)))
+              }
+              options={data.activities
+                .find((a) => a.id === activityId)!
+                .memberIds.map((value) => ({ value, label: data.members.find((m) => m.id === value)!.name }))}
+            />
+            <label htmlFor={`bill-payer-${index}`}>代付金額</label>
+            <Input
+              id={`bill-payer-${index}`}
+              inputMode="decimal"
+              value={p.amount}
+              onChange={(e) =>
+                setExtraPayers(
+                  extraPayers.map((x, i) => (i === index ? { ...x, amount: e.target.value } : x)),
+                )
+              }
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setExtraPayers(extraPayers.filter((_, i) => i !== index))}
+            >
+              移除此代付者
+            </Button>
+          </div>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setExtraPayers([...extraPayers, { memberId: '', amount: '' }])}
+        >
+          新增共同代付者
+        </Button>
+        <p className="helper">主要代付者支付扣除其他代付後的餘額；代付者不可重複。</p>
+        <Choice
+          label="核算分攤方式"
+          value={manualShares ? 'custom' : 'orders'}
+          onChange={(value) => {
+            setManualShares(value === 'custom')
+            if (value === 'custom') {
+              try {
+                setShareAmounts(
+                  Object.fromEntries(
+                    (existing?.shares || buildShares(data, r, toCents(amount))).map((p) => [
+                      p.memberId,
+                      String(p.amount / 100),
+                    ]),
+                  ),
+                )
+              } catch {
+                setShareAmounts({})
+              }
+            }
+          }}
+          options={[
+            { value: 'orders', label: '依餐點與共享名單比例' },
+            { value: 'custom', label: '自訂各人分攤金額' },
+          ]}
+        />
+        {manualShares &&
+          r.memberIds.map((id) => (
+            <div className="field" key={id}>
+              <label htmlFor={`bill-share-${id}`}>
+                {data.members.find((m) => m.id === id)?.name} 分攤金額
+              </label>
+              <Input
+                id={`bill-share-${id}`}
+                inputMode="decimal"
+                value={shareAmounts[id] || '0'}
+                onChange={(e) => setShareAmounts({ ...shareAmounts, [id]: e.target.value })}
+              />
+            </div>
+          ))}
+        <Info>實付差額預設按餐點比例分配，也可自訂各人金額；分攤合計必須等於實付總額。已有還款會保留。</Info>
+        <div className="field">
+          <label htmlFor="bill-note">核算備註{existing ? '・必填' : '・選填'}</label>
+          <Textarea
+            id="bill-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="例如：店家折扣、餐點取消、帳單調整"
+          />
+        </div>
+        {error && <p className="field-error">{error}</p>}
+        <div className="form-footer">
+          <Button type="button" variant="outline" onClick={onClose}>
+            取消
+          </Button>
+          <SubmitButton>{existing ? '更新正式帳單' : '確認並納入結算'}</SubmitButton>
+        </div>
+      </form>
+    </Modal>
+  )
+}
