@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Choice, Info, MemberPicker, Modal, SubmitButton } from '@/components/shared'
 import { useApp } from '@/lib/use-app'
+import { addActivity, editActivity } from '@/lib/activities'
 import {
   canEditOrder,
   canManage,
@@ -18,6 +19,7 @@ import {
   type Activity,
   type Expense,
   type MenuItem,
+  type Member,
   type Order,
   type Restaurant,
 } from '@/lib/domain'
@@ -34,9 +36,9 @@ export function NewButton({ compact = false }: { compact?: boolean }) {
   const [view, setView] = useState<'choose' | 'expense' | 'restaurant' | null>(null)
   return (
     <>
-      <Button onClick={() => setView('choose')}>
+      <Button aria-label={compact ? '新增' : '新增項目'} onClick={() => setView('choose')}>
         <Plus />
-        {compact ? '新增' : '新增項目'}
+        {compact && '新增'}
       </Button>
       <Modal
         open={view === 'choose'}
@@ -161,11 +163,11 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             options={presets.map((value) => ({ value, label: value }))}
           />
           {preset === '其他' && (
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
-            <label htmlFor="custom-name">其他名目</label>
-            <Input id="custom-name" placeholder="例如：行李寄放、停車費" {...form.register('customName')} />
-          </div>
-        )}
+            <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+              <label htmlFor="custom-name">其他名目</label>
+              <Input id="custom-name" placeholder="例如：行李寄放、停車費" {...form.register('customName')} />
+            </div>
+          )}
           <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
             <label htmlFor="expense-date">日期</label>
             <Input
@@ -503,9 +505,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
             </div>
           </>
         )}
-        <Info>
-          餐廳建立者與活動主揪可以管理菜單、鎖定與重新開放點餐。
-        </Info>
+        <Info>餐廳建立者與活動主揪可以管理菜單、鎖定與重新開放點餐。</Info>
         {error && (
           <p className="text-sm leading-[1.7] text-destructive" role="alert">
             {error}
@@ -521,33 +521,72 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
     </Modal>
   )
 }
-export function ActivityForm({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
+export function ActivityForm({
+  onClose,
+  onCreated,
+  existing,
+}: {
+  onClose: () => void
+  onCreated?: () => void
+  existing?: Activity
+}) {
   const { data, memberId, update, setActivityId } = useApp()
-  const [name, setName] = useState(''),
-    [purpose, setPurpose] = useState('旅行'),
-    [start, setStart] = useState('2026-12-18'),
-    [end, setEnd] = useState('2026-12-20'),
-    [ids, setIds] = useState([memberId]),
+  const now = new Date()
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+  const [name, setName] = useState(existing?.name || ''),
+    [location, setLocation] = useState(existing?.location || ''),
+    [closed, setClosed] = useState(existing?.closed || false),
+    [purpose, setPurpose] = useState<Activity['purpose']>(existing?.purpose || '旅行'),
+    [start, setStart] = useState(existing?.start || today),
+    [end, setEnd] = useState(existing?.end || today),
+    [ids, setIds] = useState(existing?.memberIds || [memberId]),
     [error, setError] = useState('')
+  const [draftMembers, setDraftMembers] = useState<Member[]>([])
+  const [memberName, setMemberName] = useState('')
+  const members = [...data.members, ...draftMembers]
+  function addMember() {
+    const name = memberName.trim()
+    if (!name) {
+      setError('請填寫新成員暱稱。')
+      return
+    }
+    const known = members.find((m) => m.name === name)
+    const member = known || { id: crypto.randomUUID(), name, color: 'sage', tagline: '活動成員' }
+    if (!known) setDraftMembers([...draftMembers, member])
+    setIds([...new Set([...ids, member.id])])
+    setMemberName('')
+    setError('')
+  }
   async function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     try {
-      if (!name.trim() || !start || !end || end < start) throw new Error('請確認名稱與日期範圍。')
-      const activity: Activity = {
-        id: crypto.randomUUID(),
-        name: name.trim(),
-        location: '一起出發',
-        purpose: purpose as Activity['purpose'],
-        start,
-        end,
-        memberIds: [...new Set([memberId, ...ids])],
-        hostId: memberId,
-        closed: false,
-      }
-      await update((current) => ({ ...current, activities: [activity, ...current.activities] }), '已建立活動')
-      setActivityId(activity.id)
+      setError('')
+      const id = existing?.id || crypto.randomUUID()
+      const fields = { name, location, purpose, start, end, memberIds: ids, closed }
+      await update(
+        (current) => {
+          const withMembers = {
+            ...current,
+            members: [
+              ...current.members,
+              ...draftMembers.filter(
+                (m) => ids.includes(m.id) && !current.members.some((existing) => existing.id === m.id),
+              ),
+            ],
+          }
+          return existing
+            ? editActivity(withMembers, existing.id, memberId, fields)
+            : addActivity(withMembers, id, memberId, fields)
+        },
+        existing ? '已更新活動' : '已建立活動',
+      )
+      if (!existing) setActivityId(id)
       onClose()
-      onCreated?.()
+      if (!existing) onCreated?.()
     } catch (e) {
       setError(e instanceof Error ? e.message : '無法儲存')
     }
@@ -556,7 +595,7 @@ export function ActivityForm({ onClose, onCreated }: { onClose: () => void; onCr
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      title="建立新活動"
+      title={existing ? '編輯活動' : '建立新活動'}
       description="一場旅行，或只是想和朋友好好吃一頓。"
     >
       <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
@@ -574,11 +613,23 @@ export function ActivityForm({ onClose, onCreated }: { onClose: () => void; onCr
             maxLength={80}
           />
         </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <label htmlFor="activity-location" className="text-sm font-medium max-md:text-base">
+            地點（選填）
+          </label>
+          <Input
+            id="activity-location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            maxLength={80}
+            placeholder="例如：台南"
+          />
+        </div>
         <Choice
           label="活動目的"
           value={purpose}
           onChange={(value) => {
-            setPurpose(value)
+            setPurpose(value as Activity['purpose'])
             if (value === '聚餐') setEnd(start)
           }}
           options={['旅行', '聚餐', '其他'].map((value) => ({ value, label: value }))}
@@ -609,18 +660,55 @@ export function ActivityForm({ onClose, onCreated }: { onClose: () => void; onCr
             />
           </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <label htmlFor="activity-member-name" className="text-sm font-medium max-md:text-base">
+            新成員暱稱
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              id="activity-member-name"
+              value={memberName}
+              onChange={(e) => setMemberName(e.target.value)}
+              maxLength={40}
+              placeholder="例如：小明"
+              className="min-w-0 flex-1"
+            />
+            <Button type="button" variant="outline" className="min-h-11" onClick={addMember}>
+              加入名單
+            </Button>
+          </div>
+        </div>
         <MemberPicker
-          ids={data.members.map((m) => m.id)}
+          members={members}
+          ids={members.map((m) => m.id)}
           selected={ids}
-          onChange={setIds}
+          onChange={(value) => setIds([...new Set([existing?.hostId || memberId, ...value])])}
           label="一起參加的人"
         />
-        {error && <p className="text-sm leading-[1.7] text-destructive">{error}</p>}
+        <Info tone="neutral">
+          主揪會保留在名單內。新增成員不會自動分攤舊費用；已有紀錄的成員需先處理點餐與帳務，才能移除。
+        </Info>
+        {existing && (
+          <Choice
+            label="活動狀態"
+            value={closed ? 'closed' : 'active'}
+            onChange={(value) => setClosed(value === 'closed')}
+            options={[
+              { value: 'active', label: '進行中' },
+              { value: 'closed', label: '已結束' },
+            ]}
+          />
+        )}
+        {error && (
+          <p role="alert" className="text-sm leading-[1.7] text-destructive">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>
-          <SubmitButton>建立活動</SubmitButton>
+          <SubmitButton>{existing ? '儲存活動' : '建立活動'}</SubmitButton>
         </div>
       </form>
     </Modal>

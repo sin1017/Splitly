@@ -25,10 +25,10 @@ pnpm build
 預設已停用 mock 範例資料。首次開啟顯示空白帳本，可建立第一個活動；資料存於 `splitly-local-v1`。舊 `splitly-react-demo-v1` 資料保留但不讀取，避免把示範紀錄帶進新帳本。`src/mocks/seed.ts` 只供測試，不載入正式建置。
 
 - Start at `/overview` and create the first activity. Demo identity switching and reset controls are hidden outside tests.
-- **我的活動** starts empty. New activities have no preset expenses; historical display is limited to ten ended activities.
+- **我的活動** starts empty. New activities have no preset expenses; historical display is limited to ten ended activities. Hosts can edit activity names, dates, purpose, location, member lists, and status from the activity list or overview, or delete an activity after confirmation. Activity deletion also removes its restaurant/order/expense/payment/audit records; other activities and personal collection settings are retained. Existing record dates must remain inside the activity period, and members with related order or financial records cannot be removed until those records are handled. New members never inherit old shares.
 - **新增項目** separates restaurant pre-ordering from expenses that have already occurred.
 - **一起點餐** supports ordering rounds, sharing, drink preferences, cancelled items, and audit history. Prices are snapshotted on each order.
-- **費用明細** supports activity / personal views, dates, search, expense entry, multiple payers, equal / weighted / custom allocation, and exact cent rounding.
+- **費用明細** supports activity / personal views, dates, search, expense entry, multiple payers, equal / weighted / custom allocation, and exact cent rounding. Open an expense and use its settings menu: the creator or host can edit ordinary expense amounts, while only the host can delete. Restaurant amounts are read-only here and must be changed through ordering/billing by the restaurant creator or host. Both require a reason and preserve actor/time plus full before/after snapshots in activity-level expense history. Amount changes retain allocation proportions and confirmed repayments; restaurant rebilling preserves the original expense creator and uses restaurant-creator/host permissions.
 - **結算收款** supports partial payments, optional last-five digits, receiver-only confirmation, cash / bank / LINE Pay settings, and a deterministic settlement suggestion.
 - Restaurant bills can be confirmed while ordering is locked. Billing upserts the linked expense rather than adding duplicates; confirmed repayments remain in the ledger.
 

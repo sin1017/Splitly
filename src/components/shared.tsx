@@ -264,11 +264,13 @@ export function MemberPicker({
   selected,
   onChange,
   label = '分攤成員',
+  members,
 }: {
   ids: string[]
   selected: string[]
   onChange: (ids: string[]) => void
   label?: string
+  members?: Member[]
 }) {
   const { data } = useApp()
   return (
@@ -299,7 +301,7 @@ export function MemberPicker({
       </div>
       <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-2 max-[375px]:gap-2">
         {ids.map((id) => {
-          const m = data.members.find((x) => x.id === id)
+          const m = (members || data.members).find((x) => x.id === id)
           return (
             <label
               className={cn(

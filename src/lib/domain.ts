@@ -99,6 +99,17 @@ export type Audit = {
   after: string
   reason: string
 }
+export type ExpenseAudit = {
+  id: Id
+  activityId: Id
+  expenseId: Id
+  actorId: Id
+  time: string
+  action: 'edit' | 'delete'
+  reason: string
+  before: Expense
+  after: Expense | null
+}
 export type Data = {
   version: 1
   members: Member[]
@@ -110,6 +121,7 @@ export type Data = {
   payments: Payment[]
   collections: Collection[]
   audit: Audit[]
+  expenseAudit?: ExpenseAudit[]
 }
 export type Balance = { memberId: Id; share: number; paid: number; net: number }
 export type Transfer = { fromId: Id; toId: Id; amount: number }

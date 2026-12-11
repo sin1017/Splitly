@@ -1,4 +1,7 @@
+import { ExpenseActions, ExpenseHistory } from './expense-management'
+import { PendingRestaurantBills } from './pending-restaurant-bills'
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { cashFlowClass } from '@/lib/utils'
 import { Search, Receipt, FileText, ArrowUpRight } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -8,8 +11,9 @@ import { balances, money, shortDate, type Expense } from '@/lib/domain'
 import { NewButton } from './forms'
 import { ExpenseIcon } from './overview'
 
-export function ExpenseDetail({ expense: e, onClose }: { expense: Expense; onClose: () => void }) {
+export function ExpenseDetail({ expense, onClose }: { expense: Expense; onClose: () => void }) {
   const { data } = useApp()
+  const e = data.expenses.find((record) => record.id === expense.id) || expense
   const name = (id: string) => data.members.find((m) => m.id === id)?.name
   return (
     <Modal
@@ -19,7 +23,25 @@ export function ExpenseDetail({ expense: e, onClose }: { expense: Expense; onClo
       description={`${e.date} · ${name(e.creatorId)}記錄`}
     >
       <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
-        <Status>{e.category}</Status>
+        <div className="flex items-center justify-between gap-3">
+          <Status>{e.category}</Status>
+          <ExpenseActions expense={e} onDeleted={onClose} />
+        </div>
+        {e.restaurantId && (
+          <Info tone="neutral">
+            <div className="flex flex-col gap-2">
+              <p>餐廳金額需在點餐頁由餐廳建立者或主揪核算異動，費用頁僅供查看。</p>
+              <Link
+                to="/orders"
+                search={{ restaurant: e.restaurantId }}
+                onClick={onClose}
+                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+              >
+                前往餐廳點餐頁
+              </Link>
+            </div>
+          </Info>
+        )}
         <div className="text-[2rem] text-[#3a6e4d] font-semibold tracking-[-0.045em] [&>span]:block [&>span]:text-xs [&>span]:text-[#9cad9c] [&>span]:tracking-[0] [&>span]:mt-1.5 [&>span]:font-normal">
           {money(e.total)}
           <span>實付總額</span>
@@ -60,6 +82,7 @@ export function ExpenseDetail({ expense: e, onClose }: { expense: Expense; onClo
             </div>
           ))}
         </section>
+        <ExpenseHistory expenseId={e.id} />
         {e.note && (
           <Info tone="neutral">
             <FileText className="size-4 shrink-0" />
@@ -98,6 +121,7 @@ export function ExpensesPage() {
         subtitle="查看共同費用，或只看看屬於自己的那一份。"
         action={<NewButton />}
       />
+      <PendingRestaurantBills />
       <div className="flex items-center justify-between gap-5 max-md:items-stretch max-md:gap-[15px] max-md:flex-col [&_.filter-tabs]:mb-0">
         <div className="filter-tabs inline-flex bg-[#edf2ed] rounded-[9px] p-1 gap-1 items-center mb-5.5 [&>button]:py-[9px] [&>button]:px-4.5 [&>button]:rounded-[7px] [&>button]:text-[#90a08d] [&>button]:text-[0.8125rem] [&>button]:whitespace-nowrap max-md:[&>button]:px-4 max-md:[&>button]:text-sm max-md:[&>button]:min-h-10.5 [&>button.active]:bg-white [&>button.active]:text-[#50734f] [&>button.active]:shadow-[0_1px_3px_#253b2520] [&>button>span]:text-[0.65rem] [&>button>span]:opacity-75 [&>button>span]:ml-[7px] max-md:[&>button>span]:text-[0.6875rem] [&.compact]:flex [&.compact]:mt-[17px] [&.compact]:mb-5 [&.compact]:mx-0 [&.compact>button]:flex-1 [&.compact>button]:py-2 [&.compact>button]:px-2.5">
           <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
@@ -131,7 +155,7 @@ export function ExpensesPage() {
         <div className="flex items-center justify-between gap-[15px] pt-0 pb-5 px-0 max-md:border-b max-md:border-solid max-md:border-b-border [&>strong]:text-[1.3rem] [&>strong]:text-[#4f794e] [&>strong]:tracking-[-0.03em] max-md:[&>strong]:text-[1.2rem] [&_p]:text-[0.7rem] [&_p]:text-[#a1aa95] [&_p]:mt-1 max-md:[&_p]:text-xs max-md:[&_p]:mt-[7px]">
           <div>
             <h2>{filter === 'mine' ? '我的消費與代付' : '共同費用總表'}</h2>
-            <p>{rows.length} 筆支出</p>
+            <p>{rows.length} 筆已入帳支出</p>
           </div>
           <strong>{money(total)}</strong>
         </div>
@@ -257,6 +281,7 @@ export function ExpensesPage() {
         <Receipt className="size-4 shrink-0" />
         <span>只有已確認的支出會納入結算。餐廳點餐中的金額是預估，核算後才會正式入帳。</span>
       </Info>
+      <ExpenseHistory />
       {detail && <ExpenseDetail expense={detail} onClose={() => setDetail(null)} />}
     </>
   )

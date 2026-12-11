@@ -1,3 +1,4 @@
+import { PendingRestaurantBills } from './pending-restaurant-bills'
 import { useState, type FormEvent } from 'react'
 import {
   ArrowDownLeft,
@@ -202,8 +203,8 @@ export function SettlementPage() {
   return (
     <>
       <PageHeading
-        title="把帳結清，輕鬆回家。"
-        subtitle="先確認實際支出，再把代付與還款一筆筆對好。"
+        title="費用結算"
+        subtitle="確認支出明細。"
         action={
           <Button variant="outline" onClick={() => setSettings(true)}>
             <Settings2 />
@@ -211,6 +212,7 @@ export function SettlementPage() {
           </Button>
         }
       />
+      <PendingRestaurantBills />
       <div className="grid grid-cols-[1.1fr_1fr] gap-5.5 mb-[25px] max-md:grid-cols-1 max-md:gap-4">
         <div className="surface border border-solid rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 flex items-center gap-5 bg-[#eef5eb] border-t-[#e0e9d8] border-r-[#e0e9d8] border-b-[#e0e9d8] border-l-[#e0e9d8] max-md:pt-[23px] max-md:pb-[23px] max-md:px-[23px] [&_p]:text-[#6c835a] [&_p]:text-sm [&_strong]:block [&_strong]:text-[2rem] [&_strong]:text-[#4a783a] [&_strong]:tracking-[-0.045em] [&_strong]:my-2 [&_strong]:mx-0 [&>div>span]:text-sm [&>div>span]:text-[#6c835a] max-md:[&>div>span]:leading-[1.8]">
           <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] green">
@@ -230,7 +232,7 @@ export function SettlementPage() {
           </span>
           <div>
             <h3>{reported.filter((p) => p.toId === memberId).length} 筆款項待我確認</h3>
-            <p>已申報付款不代表入帳，收到後再確認。</p>
+            <p>已申報付款，請確認入帳後再確認。</p>
             <span className="tiny text-[0.8125rem] text-muted-foreground">
               已確認還款 {confirmed.length} 筆
             </span>
@@ -239,7 +241,7 @@ export function SettlementPage() {
       </div>
       <div className="grid grid-cols-[1fr_1fr] gap-6 mb-6 max-md:grid-cols-1 max-md:gap-5 md:max-[1001px]:gap-4.5 [&>.surface]:self-start [&~.surface]:mb-[23px]">
         <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
-          <SectionHeading title="我的應收付" subtitle="合併代付後，讓轉帳少一點。" />
+          <SectionHeading title="我的應收款" subtitle="合併沖銷我的應收與應付款項" />
           {relevant.length ? (
             relevant.map((t) => {
               const receive = t.toId === memberId,
@@ -292,15 +294,11 @@ export function SettlementPage() {
               )
             })
           ) : (
-            <Empty
-              icon={CircleCheck}
-              title="這次的帳，已經清楚了。"
-              description="目前沒有你的未結清款項，新的支出會重新計算。"
-            />
+            <Empty icon={CircleCheck} title="代付的帳款" description="目前沒有應收款項。" />
           )}
         </section>
         <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
-          <SectionHeading title="待確認的付款" subtitle="付款人申報，收款人確認。" />
+          <SectionHeading title="我的應付款" subtitle="付款人申報，收款人確認。" />
           {reported.filter((p) => p.fromId === memberId || p.toId === memberId).length ? (
             reported
               .filter((p) => p.fromId === memberId || p.toId === memberId)
@@ -345,7 +343,7 @@ export function SettlementPage() {
             <Empty
               icon={ShieldCheck}
               title="目前沒有待確認款項"
-              description="有人標記已付款後，會出現在這裡。"
+              description="有人確認已付款後，會出現在這裡。"
             />
           )}
         </section>
@@ -427,7 +425,7 @@ export function SettlementPage() {
       )}
       <Info tone="neutral">
         <ShieldCheck className="size-5 shrink-0" />
-        這裡只記錄與核對款項，不會代你執行轉帳。LINE Pay 與銀行金流尚未串接。
+        僅記錄與核對款項，並無串接任何金流。
       </Info>
       {settings && <CollectionSettings onClose={() => setSettings(false)} />}
       {payment && <PaymentForm {...payment} onClose={() => setPayment(null)} />}

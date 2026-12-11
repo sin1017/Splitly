@@ -19,11 +19,11 @@ describe('frontend preview routes', () => {
         </AppProvider>
       </QueryClientProvider>,
     )
-    await screen.findByRole('heading', { name: '一起出發，帳目都清楚。' })
+    await screen.findByRole('heading', { name: '聚餐、旅行輕鬆分帳' })
     for (const [to, title] of [
-      ['/orders', '好吃的，一起點。'],
-      ['/expenses', '每一筆，都算得明白。'],
-      ['/settlement', '把帳結清，輕鬆回家。'],
+      ['/orders', '今天吃什麼'],
+      ['/expenses', '活動總費用'],
+      ['/settlement', '費用結算'],
       ['/members', '一起出發的夥伴'],
       ['/activities', '每一場相聚，都好好記著。'],
     ] as const) {
@@ -52,8 +52,8 @@ describe('frontend preview routes', () => {
     )
     await user.click(screen.getByRole('button', { name: '鎖定點餐' }))
     await user.click(screen.getByRole('button', { name: '確認鎖定' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: '核算' })).toBeEnabled())
-    await user.click(screen.getByRole('button', { name: '核算' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '核算入帳' })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: '核算入帳' }))
     const total = screen.getByLabelText('實際付款總額（含服務費／折扣）')
     await user.clear(total)
     await user.type(total, '100')
@@ -100,7 +100,7 @@ describe('frontend preview routes', () => {
       await user.click(await screen.findByRole('button', { name: '建立第一個活動' }))
       await user.type(await screen.findByLabelText('活動名稱'), '我的第一趟旅行')
       await user.click(screen.getByRole('button', { name: '建立活動' }))
-      expect(await screen.findByRole('heading', { name: '一起出發，帳目都清楚。' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: '聚餐、旅行輕鬆分帳' })).toBeInTheDocument()
       const data = await mockRepository.load()
       expect(data.activities.map((a) => a.name)).toEqual(['我的第一趟旅行'])
       expect(data.expenses).toEqual([])

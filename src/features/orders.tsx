@@ -33,6 +33,7 @@ import {
   SubmitButton,
 } from '@/components/shared'
 import { useApp } from '@/lib/use-app'
+import { canEditRestaurantExpense, editRestaurantExpense } from '@/lib/expense-management'
 import {
   canEditOrder,
   canManage,
@@ -86,6 +87,7 @@ export function OrdersPage() {
       <PageHeading
         title="今天吃什麼"
         subtitle="自己的餐點自己選，想分享的再一起分。"
+        action={<NewButton />}
       />
       {restaurants.length ? (
         <>
@@ -123,8 +125,8 @@ export function OrdersPage() {
           <Empty
             icon={Utensils}
             title="想吃什麼呢？"
-            description="先發起點餐，再加入店家菜單，大家就能開始選餐。"
-            action={<NewButton />}
+            description="發起點餐，加入店家菜單。"
+            action={<NewButton compact />}
           />
         </div>
       )}
@@ -162,7 +164,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         )?.amount || 0),
       0,
     )
-  const billed = data.expenses.some((e) => e.restaurantId === r.id)
+  const billed = data.expenses.find((e) => e.restaurantId === r.id && e.activityId === r.activityId)
   async function sendOrders() {
     try {
       await update((current) => {
@@ -381,9 +383,15 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
                   <ClipboardList />
                   彙總
                 </Button>
-                <Button variant="ghost" onClick={() => setBilling(true)} disabled={!r.locked || !subtotal}>
+                <Button
+                  variant="ghost"
+                  onClick={() => setBilling(true)}
+                  disabled={
+                    !r.locked || !subtotal || !!(billed && !canEditRestaurantExpense(data, billed, memberId))
+                  }
+                >
                   <FileCheck2 />
-                  核算
+                  {billed ? '重新核算' : '核算入帳'}
                 </Button>
               </>
             )}
@@ -958,6 +966,7 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
   const [amount, setAmount] = useState(String((existing?.total ?? estimated) / 100)),
     [payer, setPayer] = useState(existing?.payers[0]?.memberId || r.payerId || ''),
     [note, setNote] = useState(existing?.note || ''),
+    [reason, setReason] = useState(''),
     [extraPayers, setExtraPayers] = useState(
       (existing?.payers.slice(1) || []).map((p) => ({
         memberId: p.memberId,
@@ -975,7 +984,8 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
       const primaryAmount = total - others.reduce((sum, p) => sum + p.amount, 0)
       if (primaryAmount < 0) throw new Error('代付合計不可超過實付總額。')
       if (!payer) throw new Error('請選擇實際代付者。')
-      if (!total || (existing && !note.trim())) throw new Error('請填寫實付金額與核算備註。')
+      if (!total) throw new Error('請填寫有效的實付金額。')
+      if (existing && !reason.trim()) throw new Error('請填寫異動原因。')
       await update((current) => {
         const restaurant = current.restaurants.find((x) => x.id === r.id)!
         if (!canManage(current, restaurant, memberId) || !restaurant.locked)
@@ -994,27 +1004,30 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
           shares: manualShares
             ? r.memberIds.map((memberId) => ({ memberId, amount: toCents(shareAmounts[memberId] || '0') }))
             : buildShares(current, r, total),
-          creatorId: memberId,
+          creatorId: existing?.creatorId || memberId,
           note: note || `依餐點與共享名單分攤，含服務費 ${r.serviceRate}%。`,
         }
         validateExpense(record)
+        const next = existing
+          ? editRestaurantExpense(current, existing.id, memberId, record, reason)
+          : {
+              ...current,
+              expenses: [record, ...current.expenses],
+              audit: [
+                auditEntry(
+                  r.id,
+                  memberId,
+                  '確認實付帳單',
+                  '點餐預估 ' + money(estimated),
+                  '正式入帳 ' + money(total),
+                  note || '核對店家帳單',
+                ),
+                ...current.audit,
+              ],
+            }
         return {
-          ...current,
-          expenses: existing
-            ? current.expenses.map((e) => (e.id === existing.id ? record : e))
-            : [record, ...current.expenses],
-          restaurants: current.restaurants.map((x) => (x.id === r.id ? { ...x, payerId: payer } : x)),
-          audit: [
-            auditEntry(
-              r.id,
-              memberId,
-              existing ? '重新核算帳單' : '確認實付帳單',
-              existing ? money(existing.total) : '點餐預估 ' + money(estimated),
-              '正式入帳 ' + money(total),
-              note || '核對店家帳單',
-            ),
-            ...current.audit,
-          ],
+          ...next,
+          restaurants: next.restaurants.map((x) => (x.id === r.id ? { ...x, payerId: payer } : x)),
         }
       }, '帳單已納入分帳，已確認還款會保留')
       onClose()
@@ -1147,7 +1160,7 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
           ))}
         <Info>實付差額預設按餐點比例分配，也可自訂各人金額；分攤合計必須等於實付總額。已有還款會保留。</Info>
         <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
-          <label htmlFor="bill-note">核算備註{existing ? '・必填' : '・選填'}</label>
+          <label htmlFor="bill-note">核算備註・選填</label>
           <Textarea
             id="bill-note"
             value={note}
@@ -1155,7 +1168,23 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
             placeholder="例如：店家折扣、餐點取消、帳單調整"
           />
         </div>
-        {error && <p className="text-sm leading-[1.7] text-destructive">{error}</p>}
+        {existing && (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="bill-change-reason">異動原因（必填）</label>
+            <Textarea
+              id="bill-change-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              required
+              maxLength={1000}
+            />
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="text-sm leading-[1.7] text-destructive">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
           <Button type="button" variant="outline" onClick={onClose}>
             取消

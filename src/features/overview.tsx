@@ -1,3 +1,4 @@
+import { PendingRestaurantBills } from './pending-restaurant-bills'
 import { useState } from 'react'
 import { cashFlowClass } from '@/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -25,6 +26,7 @@ import { useApp } from '@/lib/use-app'
 import { balances, money, shortDate, type Expense } from '@/lib/domain'
 import { ActivityForm, NewButton } from './forms'
 import { ExpenseDetail } from './expenses'
+import { ActivityActions } from './activity-actions'
 
 const categoryIcons: Record<string, LucideIcon> = {
   住宿: BedDouble,
@@ -72,12 +74,19 @@ export function OverviewPage() {
       <PageHeading
         eyebrow="GOOD TIMES, SHARED FAIRLY"
         title="聚餐、旅行輕鬆分帳"
-        action={<NewButton />}
+        action={
+          <div className="flex shrink-0 items-center justify-end gap-2">
+            <NewButton />
+            <ActivityActions activity={activity} />
+          </div>
+        }
       />
       <section className="relative min-h-[247px] overflow-hidden border border-solid border-t-[#dfeae1] border-r-[#dfeae1] border-b-[#dfeae1] border-l-[#dfeae1] rounded-[16px] bg-[#edf4eb] mb-[25px] py-7 px-8 flex items-center justify-between max-md:min-h-57 max-md:rounded-[13px] max-md:py-[23px] max-md:px-5 md:max-[1201px]:p-[25px] min-[1600px]:min-h-[265px] [&_h2]:text-[1.9rem] [&_h2]:tracking-[-0.035em] [&_h2]:text-[#365a41] [&_h2]:font-semibold max-[375px]:[&_h2]:text-[1.45rem] min-[375px]:max-md:[&_h2]:text-[1.6rem]">
         <div className="relative z-2 max-w-[75%] max-md:max-w-full md:max-[1001px]:max-w-[83%] min-[1001px]:max-[1201px]:max-w-[80%]">
           <div className="flex items-center gap-2.5 text-[#90a28a] text-xs mb-3.5 max-md:text-[0.65rem] max-md:mb-[13px] [&_.status-badge]:bg-[#dae9d7] [&_.status-badge]:text-[#698960] [&_.status-badge]:py-[5px] [&_.status-badge]:px-2.5">
-            <Status tone="green">{activity.purpose === '旅行' ? '多日旅行' : '單日聚餐'}</Status>
+            <Status tone="green">
+              {activity.purpose === '旅行' ? '多日旅行' : activity.purpose === '聚餐' ? '聚餐' : '其他'}
+            </Status>
           </div>
           <h2>{activity.name}</h2>
           <div className="flex flex-wrap items-center gap-[19px] mt-[17px] max-md:gap-[11px] max-md:mt-[15px] max-[375px]:max-w-full min-[375px]:max-md:max-w-[85%] md:max-[1201px]:gap-3 [&>span]:flex [&>span]:items-center [&>span]:gap-1.5 [&>span]:text-sm [&>span]:text-[#6a7c65] max-md:[&>span]:text-[0.8125rem] [&_svg]:size-3.5 max-md:[&_svg]:size-[13px] max-md:[&>span:first-child]:basis-full">
@@ -121,7 +130,7 @@ export function OverviewPage() {
           </span>
           <span className="text-sm text-[#687e61] max-md:text-[0.6875rem]">活動總費用</span>
           <strong>{money(total)}</strong>
-          <small>{expenses.length} 筆已確認支出</small>
+          <small>{expenses.length} 筆已入帳支出</small>
         </article>
         <article className="relative bg-white border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[13px] py-5.5 px-6 flex flex-col gap-2 max-md:rounded-[11px] max-[375px]:py-3.5 max-[375px]:px-[9px] min-[375px]:max-md:py-4 min-[375px]:max-md:px-3 md:max-[1001px]:py-4.5 md:max-[1001px]:px-4 min-[1001px]:max-[1201px]:px-[19px] [&>strong]:text-[1.75rem] [&>strong]:tracking-[-0.035em] [&>strong]:font-semibold [&>strong]:text-[#345b43] max-[375px]:[&>strong]:text-[0.9rem] max-md:[&>strong]:tracking-[-0.04em] max-md:[&>strong]:whitespace-nowrap min-[375px]:max-md:[&>strong]:text-[1.05rem] md:max-[1201px]:[&>strong]:text-[1.55rem] [&>small]:text-xs [&>small]:text-[#7a8e71] max-md:[&>small]:text-[0.625rem] max-md:[&>small]:leading-[1.8]">
           <span className="inline-flex items-center justify-center shrink-0 size-[35px] rounded-[10px] bg-[#eff4f0] text-[#4d7b62] absolute top-5 right-[21px] max-[1001px]:hidden max-[1201px]:size-[31px] max-[1201px]:right-[15px] [&.sage]:bg-[#e9f3ec] [&.sage]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] [&_svg]:size-[17px] blue">
@@ -143,6 +152,7 @@ export function OverviewPage() {
           </small>
         </article>
       </div>
+      <PendingRestaurantBills />
       <div className="grid grid-cols-[minmax(0,_1.55fr)_minmax(260px,_1fr)] gap-5.5 mb-6 max-[1001px]:grid-cols-1 max-[1201px]:gap-4.5 max-md:mb-5 min-[1001px]:max-[1201px]:grid-cols-[1.35fr_1fr] min-[1600px]:grid-cols-[1.6fr_1fr]">
         <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
           <SectionHeading
@@ -354,17 +364,20 @@ export function ActivitiesPage() {
                 <CalendarDays />
                 {a.start} — {a.end}
               </p>
-              <div className="flex items-center justify-between gap-3 mt-[25px] max-md:mt-5.5">
+              <div className="mt-[25px] flex flex-wrap items-center justify-between gap-3 max-md:mt-5.5">
                 <AvatarStack ids={a.memberIds} />
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setActivityId(a.id)
-                    void navigate({ to: '/overview' })
-                  }}
-                >
-                  查看活動
-                </Button>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <ActivityActions activity={a} />
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setActivityId(a.id)
+                      void navigate({ to: '/overview' })
+                    }}
+                  >
+                    查看活動
+                  </Button>
+                </div>
               </div>
             </div>
           </article>
@@ -386,7 +399,7 @@ export function ActivitiesPage() {
         </div>
       )}
       <p className="text-[0.8125rem] text-[#92a097] mt-6 max-md:leading-[1.8]">
-        示範資料儲存在這個瀏覽器，過往清單最多顯示 10 筆；尚未連接雲端同步。
+        資料儲存在這個瀏覽器，過往清單最多顯示 10 筆；尚未連接雲端同步。
       </p>
       {create && (
         <ActivityForm onClose={() => setCreate(false)} onCreated={() => void navigate({ to: '/overview' })} />

@@ -7,6 +7,21 @@ import type { Data } from '@/lib/domain'
 const id = z.string().min(1)
 const amount = z.number().int().nonnegative()
 const allocation = z.object({ memberId: id, amount })
+const expenseSchema = z.object({
+  id,
+  activityId: id,
+  name: z.string(),
+  category: z.string(),
+  date: z.string(),
+  base: amount,
+  service: amount,
+  total: amount,
+  payers: z.array(allocation),
+  shares: z.array(allocation),
+  creatorId: id,
+  note: z.string(),
+  restaurantId: id.optional(),
+})
 const schema: z.ZodType<Data> = z.object({
   version: z.literal(1),
   members: z.array(z.object({ id, name: z.string(), color: z.string(), tagline: z.string() })),
@@ -70,23 +85,7 @@ const schema: z.ZodType<Data> = z.object({
       round: z.number().int().positive(),
     }),
   ),
-  expenses: z.array(
-    z.object({
-      id,
-      activityId: id,
-      name: z.string(),
-      category: z.string(),
-      date: z.string(),
-      base: amount,
-      service: amount,
-      total: amount,
-      payers: z.array(allocation),
-      shares: z.array(allocation),
-      creatorId: id,
-      note: z.string(),
-      restaurantId: id.optional(),
-    }),
-  ),
+  expenses: z.array(expenseSchema),
   payments: z.array(
     z.object({
       id,
@@ -111,6 +110,21 @@ const schema: z.ZodType<Data> = z.object({
       linepayNote: z.string(),
     }),
   ),
+  expenseAudit: z
+    .array(
+      z.object({
+        id,
+        activityId: id,
+        expenseId: id,
+        actorId: id,
+        time: z.string(),
+        action: z.enum(['edit', 'delete']),
+        reason: z.string(),
+        before: expenseSchema,
+        after: expenseSchema.nullable(),
+      }),
+    )
+    .optional(),
   audit: z.array(
     z.object({
       id,
