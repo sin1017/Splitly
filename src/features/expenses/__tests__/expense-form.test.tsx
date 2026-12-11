@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AppProvider } from '@/lib/app-context'
 import { mockRepository } from '@/mocks/repository'
 import { balances } from '@/lib/domain'
-import { ExpenseForm } from './forms'
+import { ExpenseForm } from '@/features/expenses'
 
 describe('member expense workflow', () => {
   it('saves an expense as a participant and excludes dinner-only members', async () => {

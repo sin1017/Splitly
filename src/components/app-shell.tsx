@@ -26,7 +26,7 @@ import { Avatar, Choice, Empty, Info, Modal } from './shared'
 import { MOCK_ENABLED } from '@/mocks/repository'
 import { useApp } from '@/lib/use-app'
 import { CollectionSettings } from '@/features/settlement'
-import { ActivityForm } from '@/features/forms'
+import { ActivityForm } from '@/features/activities'
 
 const nav = [
   { to: '/overview', label: '活動總覽', short: '總覽', icon: LayoutDashboard },

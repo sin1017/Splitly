@@ -1,7 +1,7 @@
-import { Link } from '@tanstack/react-router'
-import { useApp } from '@/lib/use-app'
 import { canManage, money } from '@/lib/domain'
 import { pendingRestaurantBills } from '@/lib/restaurant-billing'
+import { useApp } from '@/lib/use-app'
+import { Link } from '@tanstack/react-router'
 
 export function PendingRestaurantBills() {
   const { data, activityId, memberId } = useApp()

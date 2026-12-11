@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { AppProvider } from '@/lib/app-context'
 import { mockRepository } from '@/mocks/repository'
-import { RestaurantForm } from './forms'
+import { RestaurantForm } from '@/features/orders'
 
 describe('custom restaurant service rate', () => {
   it('creates ordering with a custom decimal rate and rejects invalid percentages', async () => {

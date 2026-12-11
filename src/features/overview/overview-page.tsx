@@ -1,61 +1,26 @@
-import { PendingRestaurantBills } from './pending-restaurant-bills'
-import { useState } from 'react'
-import { cashFlowClass } from '@/lib/utils'
-import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  CalendarDays,
-  MapPin,
-  Users,
-  Wallet,
-  CreditCard,
-  Plus,
-  Utensils,
-  TrainFront,
-  BedDouble,
-  Ticket,
-  Coffee,
-  Receipt,
-  Check,
-  Compass,
-  ArrowUpRight,
-  type LucideIcon,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Avatar, AvatarStack, Empty, PageHeading, SectionHeading, Status } from '@/components/shared'
-import { useApp } from '@/lib/use-app'
+import { AvatarStack, Empty, PageHeading, SectionHeading, Status } from '@/components/shared'
+import { ActivityActions } from '@/features/activities/ui/activity-actions'
+import { ExpenseDetail } from '@/features/expenses/ui/expense-detail'
+import { ExpenseIcon } from '@/features/shared'
+import { NewButton } from '@/features/shared'
+import { PendingRestaurantBills } from '@/features/shared'
 import { balances, money, shortDate, type Expense } from '@/lib/domain'
-import { ActivityForm, NewButton } from './forms'
-import { ExpenseDetail } from './expenses'
-import { ActivityActions } from './activity-actions'
+import { useApp } from '@/lib/use-app'
+import { cashFlowClass } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Compass,
+  CreditCard,
+  MapPin,
+  Receipt,
+  Users,
+  Utensils,
+  Wallet,
+} from 'lucide-react'
+import { useState } from 'react'
 
-const categoryIcons: Record<string, LucideIcon> = {
-  住宿: BedDouble,
-  交通: TrainFront,
-  門票: Ticket,
-  早餐: Coffee,
-  午餐: Utensils,
-  晚餐: Utensils,
-  飲料: Coffee,
-}
-export function ExpenseIcon({ category }: { category: string }) {
-  const Icon = categoryIcons[category] || Receipt
-  return (
-    <span
-      className={
-        'expense-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] [&.sage]:bg-[#e9f3ec] [&.sage]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] [&.lavender]:bg-[#f1edfa] [&.lavender]:text-[#8a76b0] ' +
-        (category === '住宿'
-          ? 'lavender'
-          : category === '交通'
-            ? 'blue'
-            : category === '門票'
-              ? 'peach'
-              : 'sage')
-      }
-    >
-      <Icon />
-    </span>
-  )
-}
 export function OverviewPage() {
   const { data, memberId, activityId } = useApp()
   const activity = data.activities.find((a) => a.id === activityId)!
@@ -295,206 +260,6 @@ export function OverviewPage() {
         )}
       </section>
       {detail && <ExpenseDetail expense={detail} onClose={() => setDetail(null)} />}
-    </>
-  )
-}
-export function ActivitiesPage() {
-  const { data, memberId, setActivityId } = useApp(),
-    navigate = useNavigate()
-  const [create, setCreate] = useState(false),
-    [filter, setFilter] = useState('active')
-  const activities = data.activities
-    .filter((a) => a.memberIds.includes(memberId) && (filter === 'closed' ? a.closed : !a.closed))
-    .slice(0, filter === 'closed' ? 10 : undefined)
-  return (
-    <>
-      <PageHeading
-        eyebrow="YOUR SHARED STORIES"
-        title="每一場相聚，都好好記著。"
-        subtitle="旅行也好，一頓飯也好，找到屬於你們的那一場。"
-        action={
-          <Button onClick={() => setCreate(true)}>
-            <Plus />
-            建立活動
-          </Button>
-        }
-      />
-      <div className="filter-tabs">
-        <button className={filter === 'active' ? 'active' : ''} onClick={() => setFilter('active')}>
-          進行中
-        </button>
-        <button className={filter === 'closed' ? 'active' : ''} onClick={() => setFilter('closed')}>
-          過往活動 <span>最近 10 筆</span>
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-[25px] max-md:grid-cols-1 max-md:gap-5.5 md:max-[1001px]:gap-4.5">
-        {activities.map((a, i) => (
-          <article className="bg-white panel-frame rounded-[15px] overflow-hidden" key={a.id}>
-            <div
-              className={
-                'relative bg-[#e8f1e4] h-[175px] flex items-center justify-between overflow-hidden p-7.5 text-[#9ab28a] max-md:h-40 max-[1001px]:p-[25px] md:max-[1001px]:h-37.5 [&>span:first-child]:text-[3rem] [&>span:first-child]:tracking-[0.12em] [&>span:first-child]:text-[#729268] [&>span:first-child]:font-medium max-[1001px]:[&>span:first-child]:text-[2.3rem] [&>svg]:size-27.5 [&>svg]:stroke-[1] [&>svg]:rotate-14 [&>svg]:opacity-70 [&>svg]:mr-2.5 max-[1001px]:[&>svg]:size-22.5 [&>.status-badge]:absolute [&>.status-badge]:top-5 [&>.status-badge]:right-5 [&>.status-badge]:bg-white [&>.status-badge]:text-[#89a07d] [&.cover-1]:bg-[#f8eee6] [&.cover-1]:text-[#c4a88f] [&.cover-1>span:first-child]:text-[#aa8b6f] [&.cover-2]:bg-[#e9edf5] [&.cover-2]:text-[#a1aec6] cover-' +
-                (i % 3)
-              }
-            >
-              <span>{a.location}</span>
-              {a.purpose === '旅行' ? <Compass /> : <Coffee />}
-              <Status>{a.purpose}</Status>
-            </div>
-            <div className="p-6 max-md:p-5.5 [&_h2]:text-[1.1rem] [&>p]:flex [&>p]:gap-[7px] [&>p]:items-center [&>p]:text-[#9aa591] [&>p]:text-xs [&>p]:mt-2.5 max-md:[&>p]:text-[0.8rem] max-md:[&>p]:flex-wrap [&>p>svg]:size-3.5">
-              <div className="field-row">
-                <h2>{a.name}</h2>
-                {a.closed && <Check className="text-primary size-5" />}
-              </div>
-              <p>
-                <CalendarDays />
-                {a.start} — {a.end}
-              </p>
-              <div className="mt-[25px] flex flex-wrap items-center justify-between gap-3 max-md:mt-5.5">
-                <AvatarStack ids={a.memberIds} />
-                <div className="ml-auto flex flex-wrap items-center gap-2">
-                  <ActivityActions activity={a} />
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setActivityId(a.id)
-                      void navigate({ to: '/overview' })
-                    }}
-                  >
-                    查看活動
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!activities.length && (
-        <div className="surface">
-          <Empty
-            icon={CalendarDays}
-            title={filter === 'closed' ? '還沒有過往活動' : '還沒有進行中的活動'}
-            description="讓下一次相聚，成為一個新的開始。"
-            action={
-              <Button onClick={() => setCreate(true)}>
-                <Plus />
-                建立活動
-              </Button>
-            }
-          />
-        </div>
-      )}
-      <p className="text-[0.8125rem] text-[#92a097] mt-6 max-md:leading-[1.8]">
-        資料儲存在這個瀏覽器，過往清單最多顯示 10 筆；尚未連接雲端同步。
-      </p>
-      {create && (
-        <ActivityForm onClose={() => setCreate(false)} onCreated={() => void navigate({ to: '/overview' })} />
-      )}
-    </>
-  )
-}
-export function MembersPage() {
-  const { data, activityId } = useApp()
-  const activity = data.activities.find((a) => a.id === activityId)!
-  return (
-    <>
-      <PageHeading title="一起出發的夥伴" subtitle="加入活動，不代表需要分攤每一筆費用。" />
-      <section className="surface">
-        <SectionHeading
-          title="參與與分攤對照表"
-          subtitle="點餐參與範圍與已入帳支出分開列示；— 代表沒有分攤。"
-        />
-        <div className="overflow-x-auto">
-          <table className="border-collapse min-w-full text-base [&_th]:p-[1rem] [&_th]:text-left [&_th]:border-b [&_th]:border-solid [&_th]:border-b-[#e5e9e7] [&_th]:whitespace-nowrap [&_td]:p-[1rem] [&_td]:text-left [&_td]:border-b [&_td]:border-solid [&_td]:border-b-[#e5e9e7] [&_td]:whitespace-nowrap [&_thead_th]:bg-[#f4f7f5]">
-            <thead>
-              <tr>
-                <th scope="col">成員</th>
-                {data.restaurants
-                  .filter((r) => r.activityId === activityId)
-                  .map((r) => (
-                    <th scope="col" key={r.id}>
-                      {r.name}（點餐）
-                    </th>
-                  ))}
-                {data.expenses
-                  .filter((e) => e.activityId === activityId)
-                  .map((e) => (
-                    <th scope="col" key={e.id}>
-                      {e.name}
-                    </th>
-                  ))}
-              </tr>
-            </thead>
-            <tbody>
-              {activity.memberIds.map((id) => (
-                <tr key={id}>
-                  <th scope="row">{data.members.find((m) => m.id === id)?.name}</th>
-                  {data.restaurants
-                    .filter((r) => r.activityId === activityId)
-                    .map((r) => (
-                      <td key={r.id}>{r.memberIds.includes(id) ? '參加' : '—'}</td>
-                    ))}
-                  {data.expenses
-                    .filter((e) => e.activityId === activityId)
-                    .map((e) => (
-                      <td key={e.id}>
-                        {e.shares.some((p) => p.memberId === id)
-                          ? money(e.shares.find((p) => p.memberId === id)!.amount)
-                          : '—'}
-                      </td>
-                    ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <div className="grid grid-cols-3 gap-5 max-md:grid-cols-1 max-md:gap-4 md:max-[1201px]:grid-cols-2">
-        {activity.memberIds.map((id) => {
-          const m = data.members.find((m) => m.id === id)!
-          const restaurants = data.restaurants.filter(
-            (r) => r.activityId === activityId && r.memberIds.includes(id),
-          )
-          const ledger = balances(data, activityId).find((r) => r.memberId === id)!
-          return (
-            <article
-              className="surface [&>h2]:mt-[17px] [&>h2]:text-[1.1rem] max-md:[&>h2]:text-[1.15rem] [&>p]:text-[#6a7c65] [&>p]:text-sm [&>p]:mt-1.5 [&>p]:mb-5 [&>p]:mx-0 [&_.member-participation]:flex [&_.member-participation]:flex-col [&_.member-participation]:gap-2.5 [&_.member-participation]:min-h-22.5 max-md:[&_.member-participation]:min-h-0 max-md:[&_.member-participation]:mb-[3px] [&_.line-summary]:border-t [&_.line-summary]:border-solid [&_.line-summary]:border-t-border [&_.line-summary]:pt-4.5 [&_.line-summary]:mt-4.5 [&_.line-summary]:text-[0.8125rem] [&_.line-summary]:flex [&_.line-summary]:items-center [&_.line-summary]:justify-between [&_.line-summary]:gap-2.5 max-md:[&_.line-summary]:text-[0.9rem] max-md:grid max-md:grid-cols-1 max-md:gap-0 max-md:[&>.field-row_.member-avatar]:size-12"
-              key={id}
-            >
-              <div className="field-row">
-                <Avatar member={m} />
-                <Status tone={id === activity.hostId ? 'green' : 'neutral'}>
-                  {id === activity.hostId ? '活動主揪' : '參與成員'}
-                </Status>
-              </div>
-              <h2>{m.name}</h2>
-              <p>{m.tagline}</p>
-              <div className="member-participation [&>span]:text-[0.7rem] [&>span]:text-[#a3ac99] max-md:[&>span]:text-[0.8125rem] [&>div]:flex [&>div]:flex-wrap [&>div]:gap-[7px] max-md:[&>div]:gap-2">
-                <span>參加的點餐</span>
-                <div>
-                  {restaurants.length ? (
-                    restaurants.map((r) => <Status key={r.id}>{r.name}</Status>)
-                  ) : (
-                    <span className="text-muted-foreground">尚未參加</span>
-                  )}
-                </div>
-              </div>
-              <div className="line-summary [&>span]:text-[#90a085]">
-                <span>本次應分攤</span>
-                <strong>{money(ledger.share)}</strong>
-              </div>
-            </article>
-          )
-        })}
-      </div>
-      <div className="surface panel-frame rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 flex gap-[17px] mt-5.5 bg-[#f4f8f2] max-md:gap-3 max-md:pt-[19px] max-md:pb-[19px] max-md:px-[19px] [&>svg]:size-[25px] [&>svg]:text-[#92aa84] [&>svg]:shrink-0 [&_h3]:text-sm max-md:[&_h3]:text-[0.9rem] [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-2 max-md:[&_p]:leading-[1.9]">
-        <Users />
-        <div>
-          <h3>一起記帳，也尊重每個人的參與範圍。</h3>
-          <p>
-            活動成員可以發起點餐與新增支出；主揪及餐廳建立者可以管理餐廳與所有點餐。每筆費用的分攤名單會獨立保存，新增成員不會自動分攤舊費用。
-          </p>
-        </div>
-      </div>
     </>
   )
 }

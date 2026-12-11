@@ -6,8 +6,8 @@ import { expect, it } from 'vitest'
 import { AppProvider } from '@/lib/app-context'
 import { useApp } from '@/lib/use-app'
 import { mockRepository } from '@/mocks/repository'
-import { ExpenseDetail } from './expenses'
-import { ExpenseHistory } from './expense-management'
+import { ExpenseDetail } from '@/features/expenses'
+import { ExpenseHistory } from '@/features/expenses'
 
 function Harness({ id }: { id: string }) {
   const { data, setMemberId } = useApp()
@@ -58,7 +58,7 @@ it('allows creator edits, reserves deletion for the host, and displays history a
   )
   await user.click(await screen.findByRole('button', { name: `支出設定：${expense.name}` }))
   expect(screen.queryByRole('menuitem', { name: '刪除支出' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('menuitem', { name: '編輯金額' }))
+  await user.click(await screen.findByRole('menuitem', { name: '編輯金額' }))
   const base = await screen.findByLabelText('費用金額（不含服務費）')
   await user.clear(base)
   await user.type(base, '200')

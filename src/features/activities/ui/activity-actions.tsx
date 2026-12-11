@@ -1,18 +1,18 @@
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { Pencil, Trash2, Settings } from 'lucide-react'
+import { Info, Modal } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Info, Modal } from '@/components/shared'
-import { useApp } from '@/lib/use-app'
+import { ActivityForm } from '@/features/activities/ui/activity-form'
 import { deleteActivity } from '@/lib/activities'
 import type { Activity } from '@/lib/domain'
-import { ActivityForm } from './forms'
+import { useApp } from '@/lib/use-app'
+import { useNavigate } from '@tanstack/react-router'
+import { Pencil, Settings, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 export function ActivityActions({ activity }: { activity: Activity }) {
   const { data, memberId, activityId, setActivityId, update, pending } = useApp()
