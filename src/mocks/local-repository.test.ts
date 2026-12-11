@@ -52,3 +52,22 @@ it('keeps locally created activities on reload and never resets to demo data', a
   expect((await fresh.mockRepository.load()).activities[0].name).toBe('我的活動')
   expect((await fresh.mockRepository.reset()).activities).toEqual([])
 })
+
+it('preserves menu descriptions on reload and accepts older menu items without descriptions', async () => {
+  const seed = createSeed()
+  seed.menu[0].description = '含牛肉，微辣；含小麥。\n紅燒湯頭。'
+  seed.menu[1].category = '一起分享'
+  localStorage.setItem('splitly-local-v1', JSON.stringify(seed))
+  const { mockRepository } = await import('./repository')
+  const loaded = await mockRepository.load()
+  expect(loaded.menu[0].description).toBe(seed.menu[0].description)
+  expect(loaded.menu[1].description).toBeUndefined()
+  expect(loaded.menu[1].category).toBe('小菜')
+  await mockRepository.update((data) => ({
+    ...data,
+    menu: data.menu.map((item, index) => (index === 0 ? { ...item, description: '含花生，微辣' } : item)),
+  }))
+  vi.resetModules()
+  const fresh = await import('./repository')
+  expect((await fresh.mockRepository.load()).menu[0].description).toBe('含花生，微辣')
+})

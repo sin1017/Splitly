@@ -20,7 +20,8 @@ export function MenuForm({
   const { memberId, update } = useApp()
   const [name, setName] = useState(item?.name || ''),
     [price, setPrice] = useState(item ? String(item.price / 100) : ''),
-    [category, setCategory] = useState(item?.category || '主食'),
+    [category, setCategory] = useState(item?.category === '一起分享' ? '小菜' : item?.category || '主食'),
+    [description, setDescription] = useState(item?.description || ''),
     [available, setAvailable] = useState(item?.available ?? true),
     [reason, setReason] = useState(''),
     [error, setError] = useState('')
@@ -37,6 +38,7 @@ export function MenuForm({
           name: name.trim(),
           price: amount,
           category,
+          description: description.trim(),
           drink: category === '飲料',
           available,
         }
@@ -48,8 +50,10 @@ export function MenuForm({
               r.id,
               memberId,
               item ? '編輯菜單品項' : '新增菜單品項',
-              item ? `${item.name}・${money(item.price)}` : '尚未建立',
-              `${name}・${money(amount)}・${available ? '供應中' : '售完'}`,
+              item
+                ? `${item.name}・${money(item.price)}・${item.category}・${item.description || '無餐點說明'}`
+                : '尚未建立',
+              `${name}・${money(amount)}・${category}・${description.trim() || '無餐點說明'}・${available ? '供應中' : '售完'}`,
               reason || '建立菜單',
             ),
             ...current.audit,
@@ -94,7 +98,20 @@ export function MenuForm({
             label="分類"
             value={category}
             onChange={setCategory}
-            options={['主食', '一起分享', '飲料', '其他'].map((value) => ({ value, label: value }))}
+            options={['套餐', '主食', '飲料', '湯', '炸物', '甜點', '小菜', '其他'].map((value) => ({
+              value,
+              label: value,
+            }))}
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="item-description">餐點說明／注意事項・選填</label>
+          <Textarea
+            id="item-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={1000}
+            placeholder="例如：含牛肉、微辣、含花生或奶製品；也可填寫風味與食材介紹"
           />
         </div>
         <label className="flex items-center gap-3 min-h-11 text-sm text-[#6d846b]">

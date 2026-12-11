@@ -33,6 +33,7 @@ export type MenuItem = {
   restaurantId: Id
   name: string
   category: string
+  description?: string
   price: number
   drink: boolean
   available: boolean

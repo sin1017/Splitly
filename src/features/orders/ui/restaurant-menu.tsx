@@ -57,13 +57,9 @@ export function RestaurantMenu({
               )}
             </div>
             <h3>{item.name}</h3>
-            <p>
-              {item.drink
-                ? '可選糖冰・可填特殊要求'
-                : item.category === '一起分享'
-                  ? '好東西，和朋友一起分享'
-                  : '個人獨享或指定成員共享'}
-            </p>
+            {item.description?.trim() && (
+              <p className="whitespace-pre-wrap wrap-anywhere">{item.description}</p>
+            )}
             <div className="flex items-center justify-between gap-2 mt-[23px] max-md:gap-2.5 max-md:mt-5 max-[375px]:flex-row min-[375px]:max-md:items-start min-[375px]:max-md:flex-col [&>strong]:text-base [&>strong]:font-[550] [&>strong]:text-[#5e7c4e] [&>strong]:whitespace-nowrap max-md:[&>strong]:text-[1.1rem] [&>[data-slot='button']]:min-h-8.5 [&>[data-slot='button']]:text-sm [&>[data-slot='button']]:px-2.5 [&>[data-slot='button']]:text-[#81966a] [&>button_svg]:size-[13px] max-[375px]:[&>button]:w-auto max-md:[&>button]:min-h-10! max-md:[&>button]:text-[0.8125rem]! max-md:[&>button]:gap-[7px] max-[375px]:[&>button]:min-w-[105px] min-[375px]:max-md:[&>button]:w-full max-md:[&>button>svg]:size-[15px]">
               <strong>{money(item.price)}</strong>
               <Button
