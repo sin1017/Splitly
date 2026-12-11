@@ -46,7 +46,12 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-size={size}
+      className={cn(
+        buttonVariants({ variant, size }),
+        'min-h-10 gap-2 rounded-[9px] px-4 text-sm font-[550] shadow-none data-[size=icon]:px-2.5 has-[>.sr-only]:px-2.5',
+        className,
+      )}
       {...props}
     />
   )

@@ -84,20 +84,22 @@ export function OrdersPage() {
   return (
     <>
       <PageHeading
-        title="好吃的，一起點。"
+        title="今天吃什麼"
         subtitle="自己的餐點自己選，想分享的再一起分。"
-        action={<NewButton />}
       />
       {restaurants.length ? (
         <>
-          <div className="restaurant-tabs" aria-label="選擇餐廳">
+          <div
+            className="flex gap-3 flex-wrap mb-5.5 max-md:grid max-md:gap-2.5 max-md:grid-cols-2 [&>button]:flex [&>button]:items-center [&>button]:gap-[11px] [&>button]:border [&>button]:border-solid [&>button]:border-t-border [&>button]:border-r-border [&>button]:border-b-border [&>button]:border-l-border [&>button]:bg-white [&>button]:rounded-[10px] [&>button]:py-3.5 [&>button]:px-[17px] [&>button]:min-w-52.5 [&>button]:text-left [&>button]:text-[0.9375rem] [&>button]:text-[#819077] max-md:[&>button]:gap-[9px] max-md:[&>button]:py-3 max-md:[&>button]:px-[11px] max-md:[&>button]:min-w-0 max-md:[&>button]:text-[0.8125rem] [&>button.active]:border-[#9bc0a3] [&>button.active]:bg-[#f0f7ef] [&>button.active]:text-[#447c4b] [&>button>span:nth-child(2)]:flex-1 [&_small]:block [&_small]:text-[0.8125rem] [&_small]:text-[#6d825f] [&_small]:mt-[5px] max-md:[&_small]:text-[0.6875rem] max-md:[&_small]:leading-[1.8] max-md:[&>button>svg]:size-[13px]"
+            aria-label="選擇餐廳"
+          >
             {restaurants.map((r) => (
               <button
                 key={r.id}
                 className={r.id === selected.id ? 'active' : ''}
                 onClick={() => void navigate({ to: '/orders', search: { restaurant: r.id } })}
               >
-                <span className="restaurant-tab-icon">
+                <span className="grid place-items-center size-8.5 bg-[#eef3e9] rounded-[8px] max-md:hidden [&_svg]:size-[17px]">
                   {r.title.includes('飲料') ? <Coffee /> : <Utensils />}
                 </span>
                 <span>
@@ -106,14 +108,18 @@ export function OrdersPage() {
                     {shortDate(r.date)} · {r.title}
                   </small>
                 </span>
-                {r.locked ? <LockKeyhole className="size-4" /> : <span className="open-dot" />}
+                {r.locked ? (
+                  <LockKeyhole className="size-4" />
+                ) : (
+                  <span className="size-1.5 bg-[#7fa778] rounded-full ml-2.5 max-md:size-[5px] max-md:ml-0" />
+                )}
               </button>
             ))}
           </div>
           <RestaurantOrders key={selected.id} restaurant={selected} />
         </>
       ) : (
-        <div className="surface">
+        <div className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
           <Empty
             icon={Utensils}
             title="想吃什麼呢？"
@@ -260,8 +266,14 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
     const owner = data.members.find((m) => m.id === o.ownerId),
       editable = canEditOrder(data, r, o, memberId)
     return (
-      <article className={'order-record ' + (o.cancelled ? 'cancelled' : '')} key={o.id}>
-        <div className="order-record-heading">
+      <article
+        className={
+          'py-5 px-0 border-b border-solid border-b-[#edf1e5] max-md:py-[23px] [&.cancelled]:opacity-65 ' +
+          (o.cancelled ? 'cancelled' : '')
+        }
+        key={o.id}
+      >
+        <div className="flex justify-between items-start gap-2.5 [&_h3]:text-base max-md:[&_h3]:leading-[1.6] [&_h3>span]:ml-[7px] [&_h3>span]:text-[#a9b397] [&_h3>span]:text-xs [&_h3>span]:font-normal max-md:[&_h3>span]:text-sm [&_p]:flex [&_p]:gap-1.5 [&_p]:items-center [&_p]:mt-[9px] [&_p]:text-[#6f835f] [&_p]:text-[0.8125rem] max-md:[&_p]:mt-[11px] [&_.member-avatar]:size-[21px] [&_.member-avatar]:text-[0.6rem] max-md:[&_.member-avatar]:size-[25px] max-md:[&_.member-avatar]:text-[0.6875rem] [&_.status-badge]:text-[0.6rem] [&_.status-badge]:py-1 [&_.status-badge]:px-1.5 max-md:[&_.status-badge]:text-[0.6875rem]">
           <div>
             <h3>
               {o.name}
@@ -276,7 +288,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             {o.cancelled ? '已取消' : o.frozen ? '已鎖定' : o.submitted ? '已送出' : '草稿'}
           </Status>
         </div>
-        <p className="order-details">
+        <p className="text-sm text-[#6a7c65] leading-[1.9] mt-[11px] mb-[9px] mx-0 wrap-anywhere max-md:my-3.5">
           {o.sugar && `${o.sugar} / ${o.ice} · `}
           {o.participantIds.length === 1
             ? '個人獨享'
@@ -288,7 +300,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             </>
           )}
         </p>
-        <div className="order-record-bottom">
+        <div className="flex items-center justify-between gap-2.5 [&>strong]:text-base [&>strong]:text-[#728b5a] [&>div]:flex [&>div]:gap-0 [&_button]:text-[0.8125rem] [&_button]:min-h-9! [&_button]:py-1! [&_button]:px-[7px]! [&_button]:text-[#9dae85] max-md:[&_button]:py-[7px]! max-md:[&_button]:px-2.5! [&_button_svg]:size-3 max-md:[&_button_svg]:size-4">
           <strong>{money(orderTotal(o))}</strong>
           {editable && (
             <div>
@@ -316,7 +328,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             </div>
           )}
           {o.frozen && !manager && !o.cancelled && (
-            <span className="lock-label">
+            <span className="flex items-center gap-1 text-[#b2bd9d] text-[0.6rem] max-md:gap-[5px] max-md:text-[0.6875rem] [&_svg]:size-[11px] max-md:[&>svg]:size-[13px]">
               <LockKeyhole />
               原單已固定
             </span>
@@ -327,13 +339,13 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
   }
   return (
     <>
-      <section className="surface restaurant-header">
-        <div className="restaurant-header-top">
-          <span className="restaurant-large-icon">
+      <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 pt-[23px] pb-[15px] px-[25px] mb-5 max-md:pt-5 max-md:pb-3.5 max-md:px-4.5">
+        <div className="flex gap-4 items-center max-md:gap-[13px] max-md:flex-wrap [&>div]:flex-1 [&>div]:min-w-0 max-[375px]:[&>div]:min-w-[145px] min-[375px]:max-md:[&>div]:min-w-45 [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-2 max-md:[&_p]:text-[0.8125rem] max-md:[&_p]:leading-[1.8] [&>button]:text-sm max-[1001px]:[&>button]:px-3 max-md:[&>button]:w-full max-md:[&>button]:min-h-10 max-md:[&>button]:mt-[3px]">
+          <span className="size-13.5 bg-[#f2f3e7] text-[#a0a268] rounded-[12px] grid place-items-center shrink-0 max-md:w-10.5 max-md:h-[45px] max-md:rounded-[10px] [&>svg]:size-[27px] [&>svg]:stroke-[1.5] max-md:[&>svg]:size-[23px]">
             <Utensils />
           </span>
           <div>
-            <div className="restaurant-heading">
+            <div className="flex items-center gap-3 flex-wrap max-[375px]:gap-1.5 min-[375px]:max-md:gap-2 [&>h2]:text-xl max-[375px]:[&_h2]:text-base min-[375px]:max-md:[&_h2]:text-[1.15rem] max-md:[&_.status-badge]:text-[0.625rem] max-md:[&_.status-badge]:py-[5px] max-md:[&_.status-badge]:px-[7px]">
               <h2>{r.name}</h2>
               <Status tone={r.locked ? 'neutral' : 'green'}>
                 {r.locked ? '暫停點餐' : `第 ${r.round} 輪${r.round > 1 ? '加點' : '點餐'}中`}
@@ -350,15 +362,15 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             原始菜單
           </Button>
         </div>
-        <div className="restaurant-header-bottom">
-          <div className="restaurant-people">
+        <div className="flex justify-between gap-[15px] items-center border-t border-solid border-t-[#eef1e8] pt-[15px] mt-5 flex-wrap max-md:gap-[17px] max-md:items-stretch max-md:flex-col">
+          <div className="flex gap-2.5 items-center max-md:gap-[9px] max-md:flex-wrap [&>span]:text-sm [&>span]:text-[#6a7c65] max-md:[&>span]:text-[0.8125rem] max-md:[&>span]:max-w-none md:max-[1201px]:[&>span]:max-w-50">
             <AvatarStack ids={r.memberIds} />
             <span>
               {data.members.find((m) => m.id === r.creatorId)?.name}建立 ·{' '}
               {r.payerId ? data.members.find((m) => m.id === r.payerId)?.name + '代付' : '代付者待確認'}
             </span>
           </div>
-          <div className="restaurant-actions">
+          <div className="flex gap-[3px] flex-wrap max-md:grid max-md:gap-1.5 max-md:grid-cols-4 md:max-[1201px]:gap-px [&>[data-slot='button']]:py-2 [&>[data-slot='button']]:px-[9px] [&>[data-slot='button']]:text-sm [&>[data-slot='button']]:min-h-10 max-md:[&>[data-slot='button']]:py-1.5 max-md:[&>[data-slot='button']]:px-[5px] max-md:[&>[data-slot='button']]:text-xs max-md:[&>[data-slot='button']]:gap-[5px] [&_svg]:size-3.5 max-md:[&>button:last-child]:col-span-full max-md:[&>button:last-child]:text-sm max-md:[&>button:last-child]:min-h-[43px]">
             {manager && (
               <>
                 <Button variant="ghost" onClick={() => setSettings(true)}>
@@ -392,8 +404,13 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
           </div>
         </div>
       </section>
-      <div className="round-notice">
-        <span className={'round-icon ' + (r.locked ? 'neutral' : '')}>
+      <div className="flex items-center gap-[13px] bg-[#edf5e9] border border-solid border-t-[#e0ecd9] border-r-[#e0ecd9] border-b-[#e0ecd9] border-l-[#e0ecd9] py-4 px-[19px] rounded-[11px] mb-[25px] max-md:items-start max-md:gap-[11px] max-md:px-[15px] [&_strong]:text-[0.9375rem] [&_strong]:text-[#5b7848] [&_strong]:font-[550] max-md:[&_strong]:leading-loose max-md:[&_strong]:block [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-1 max-md:[&_p]:mt-[5px] max-md:[&_p]:leading-[1.9]">
+        <span
+          className={
+            'size-8.5 grid place-items-center bg-[#dfedd8] text-[#7c9c69] rounded-[9px] shrink-0 max-md:mt-0.5 [&_svg]:size-[17px] ' +
+            (r.locked ? 'neutral' : '')
+          }
+        >
           {r.locked ? <LockKeyhole /> : <Utensils />}
         </span>
         <div>
@@ -413,12 +430,12 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
           </p>
         </div>
       </div>
-      <div className="ordering-layout">
+      <div className="grid grid-cols-[minmax(0,_1.5fr)_minmax(315px,_1fr)] gap-6 items-start max-md:flex max-[1001px]:grid-cols-1 max-md:gap-[25px] max-md:flex-col md:max-[1201px]:gap-4.5 min-[1001px]:max-[1201px]:grid-cols-[minmax(0,_1.3fr)_minmax(290px,_1fr)] max-md:[&>section]:w-full">
         <section>
-          <div className="menu-toolbar">
+          <div className="flex justify-between items-center gap-2.5 flex-wrap mt-0 mb-5 mx-0 max-md:gap-[13px] max-md:mb-[17px]">
             <h2>菜單品項</h2>
             {manager && (
-              <div className="inline-actions">
+              <div className="flex items-center gap-[5px] max-md:gap-1.5 [&_[data-slot='button']]:text-[0.7rem] [&_[data-slot='button']]:min-h-8.5 [&_[data-slot='button']]:px-[9px] max-md:[&_[data-slot='button']]:text-xs max-md:[&_[data-slot='button']]:min-h-9.5 [&_svg]:size-[13px] [&>[data-slot='button']]:text-sm max-md:[&>[data-slot='button']]:text-xs">
                 <Button variant="ghost" onClick={() => setImporting(true)}>
                   <Image />
                   匯入菜單
@@ -430,11 +447,17 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
               </div>
             )}
           </div>
-          <div className="menu-items">
+          <div className="grid grid-cols-2 gap-4 max-[375px]:grid-cols-1 max-[1201px]:gap-3">
             {menu.map((item) => (
-              <article className={'menu-item ' + (!item.available ? 'unavailable' : '')} key={item.id}>
-                <div className="menu-item-top">
-                  <span className="tiny-label">{item.category}</span>
+              <article
+                className={
+                  'border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[12px] py-4.5 px-[19px] bg-white max-md:rounded-[11px] max-[375px]:px-4.5 min-[375px]:max-[1201px]:py-4 min-[375px]:max-[1201px]:px-3.5 [&_h3]:text-[0.975rem] max-md:[&_h3]:text-[0.95rem] max-md:[&_h3]:leading-[1.7] [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-[7px] [&_p]:leading-[1.7] max-md:[&_p]:text-[0.8125rem] max-md:[&_p]:leading-[1.9] [&.unavailable]:opacity-60 ' +
+                  (!item.available ? 'unavailable' : '')
+                }
+                key={item.id}
+              >
+                <div className="flex items-center justify-between gap-2.5 min-h-[27px] mb-[9px] [&>button]:w-7 [&>button]:min-h-7! [&>button]:p-[5px]! [&>button]:text-[#b1bda0] max-md:[&>button]:w-8 max-md:[&>button]:min-h-8! [&>button>svg]:size-[13px] max-md:[&>button>svg]:size-3.5">
+                  <span className="text-xs tracking-[0.05em] text-[#7a8d6a]">{item.category}</span>
                   {manager && (
                     <Button
                       size="icon"
@@ -454,7 +477,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
                       ? '好東西，和朋友一起分享'
                       : '個人獨享或指定成員共享'}
                 </p>
-                <div className="menu-item-bottom">
+                <div className="flex items-center justify-between gap-2 mt-[23px] max-md:gap-2.5 max-md:mt-5 max-[375px]:flex-row min-[375px]:max-md:items-start min-[375px]:max-md:flex-col [&>strong]:text-base [&>strong]:font-[550] [&>strong]:text-[#5e7c4e] [&>strong]:whitespace-nowrap max-md:[&>strong]:text-[1.1rem] [&>[data-slot='button']]:min-h-8.5 [&>[data-slot='button']]:text-sm [&>[data-slot='button']]:px-2.5 [&>[data-slot='button']]:text-[#81966a] [&>button_svg]:size-[13px] max-[375px]:[&>button]:w-auto max-md:[&>button]:min-h-10! max-md:[&>button]:text-[0.8125rem]! max-md:[&>button]:gap-[7px] max-[375px]:[&>button]:min-w-[105px] min-[375px]:max-md:[&>button]:w-full max-md:[&>button>svg]:size-[15px]">
                   <strong>{money(item.price)}</strong>
                   <Button
                     variant="outline"
@@ -470,7 +493,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             ))}
           </div>
           {!menu.length && (
-            <div className="surface">
+            <div className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
               <Empty
                 icon={Utensils}
                 title="先把菜單放進來"
@@ -487,15 +510,15 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             </div>
           )}
         </section>
-        <section className="surface order-cart">
-          <div className="cart-heading">
+        <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 sticky top-5.5 pt-[23px] pb-0 px-[23px] overflow-hidden max-[1001px]:static max-md:pt-5.5 max-md:px-5 max-[1001px]:[&_.empty-state]:col-span-full">
+          <div className="flex items-center justify-between gap-2.5 [&>div]:flex [&>div]:gap-[9px] [&>div]:items-center [&_svg]:size-4.5 [&_svg]:text-[#839c6e] [&_h2]:text-base max-md:[&_h2]:text-[1.1rem] [&>span]:text-[0.7rem] [&>span]:text-[#9eac8c] [&>span]:bg-[#f2f6ec] [&>span]:rounded-[5px] [&>span]:py-1 [&>span]:px-[7px] max-md:[&>span]:text-xs">
             <div>
               <ShoppingBag />
               <h2>點餐紀錄</h2>
             </div>
             <span>{mine.filter((o) => !o.cancelled).length} 項</span>
           </div>
-          <div className="filter-tabs compact">
+          <div className="filter-tabs inline-flex bg-[#edf2ed] rounded-[9px] p-1 gap-1 items-center mb-5.5 [&>button]:py-[9px] [&>button]:px-4.5 [&>button]:rounded-[7px] [&>button]:text-[#90a08d] [&>button]:text-[0.8125rem] [&>button]:whitespace-nowrap max-md:[&>button]:px-4 max-md:[&>button]:text-sm max-md:[&>button]:min-h-10.5 [&>button.active]:bg-white [&>button.active]:text-[#50734f] [&>button.active]:shadow-[0_1px_3px_#253b2520] [&>button>span]:text-[0.65rem] [&>button>span]:opacity-75 [&>button>span]:ml-[7px] max-md:[&>button>span]:text-[0.6875rem] [&.compact]:flex [&.compact]:mt-[17px] [&.compact]:mb-5 [&.compact]:mx-0 [&.compact>button]:flex-1 [&.compact>button]:py-2 [&.compact>button]:px-2.5 compact">
             <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>
               我的點餐
             </button>
@@ -503,19 +526,19 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
               大家的點餐
             </button>
           </div>
-          <div className="cart-estimate">
+          <div className="py-[15px] px-[17px] bg-[#f4f8ef] rounded-[10px] flex flex-col gap-[7px] max-md:p-[19px] max-[1001px]:max-w-full [&>span]:text-sm [&>span]:text-[#6b8358] [&>strong]:text-[1.45rem] [&>strong]:text-[#5c7f43] [&>strong]:tracking-[-0.03em] max-md:[&>strong]:text-[1.6rem] [&>small]:text-[0.8125rem] [&>small]:text-[#6f835f] [&>small]:leading-[1.7] max-md:[&>small]:text-xs max-md:[&>small]:leading-[1.8]">
             <span>我的已送出預估分攤</span>
             <strong>{money(myEstimated)}</strong>
             <small>含共享與服務費，核算後正式入帳</small>
           </div>
-          <div className="order-records">
+          <div className="max-md:block max-[1001px]:grid-cols-[1fr_1fr] max-[1001px]:gap-[0_20px] md:max-[1001px]:grid">
             {shown.length ? (
               shown.map(row)
             ) : (
               <Empty icon={ShoppingBag} title="還沒有餐點" description="從左側選一份喜歡的，先加入草稿。" />
             )}
           </div>
-          <div className="cart-footer">
+          <div className="my-0 mx-[-23px] py-[19px] px-[23px] bg-[#fbfcf8] border-t border-solid border-t-[#edf1e5] max-md:mx-[-20px] max-md:py-[21px] max-md:px-5 [&>div]:flex [&>div]:justify-between [&>div]:text-sm [&>div]:text-[#6b8358] [&>div]:mb-[13px] [&>button]:w-full [&>button]:min-h-[43px] max-md:[&>button]:min-h-12 max-md:[&>button]:text-base [&>p]:text-[0.6875rem] [&>p]:text-[#a4b08c] [&>p]:mt-2.5 max-md:[&>p]:text-[0.8rem] max-md:[&>p]:leading-[1.8]">
             <div>
               <span>我的待送出草稿</span>
               <strong>{drafts.length} 項</strong>
@@ -554,14 +577,22 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         {(r.menuPhotos || []).map((photo, index) => (
           <figure key={index}>
             <figcaption>{photo.name}</figcaption>
-            <img className="original-menu" src={photo.url} alt={`${r.name}原始菜單第 ${index + 1} 張`} />
+            <img
+              className="w-full h-auto border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[10px]"
+              src={photo.url}
+              alt={`${r.name}原始菜單第 ${index + 1} 張`}
+            />
             <a href={photo.url} target="_blank" rel="noopener noreferrer">
               開啟原圖
             </a>
           </figure>
         ))}
         {r.menuUrl ? (
-          <img className="original-menu" src={r.menuUrl} alt={r.name + '示範原始菜單'} />
+          <img
+            className="w-full h-auto border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[10px]"
+            src={r.menuUrl}
+            alt={r.name + '示範原始菜單'}
+          />
         ) : (
           !r.menuPhotos?.length && (
             <Empty icon={Image} title="還沒有菜單照片" description="建立者可以匯入原始菜單，讓大家對照。" />
@@ -581,7 +612,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             尚未串接，請手動新增並核對品項與價格。為避免超出本機儲存容量，每張上限 500 KB、每間最多 4 張。
           </span>
         </Info>
-        <div className="field">
+        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
           <label htmlFor="menu-photos">上傳原始菜單照片</label>
           <Input
             id="menu-photos"
@@ -633,7 +664,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
             }}
           />
         </div>
-        <div className="form-footer">
+        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
           <Button
             onClick={() => {
               setImporting(false)
@@ -650,9 +681,9 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         title={`鎖定第 ${r.round} 輪點餐？`}
         description="鎖定已送出的餐點，並暫停新增。"
       >
-        <div className="form-stack">
+        <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
           <Info>未送出的草稿不會列入彙總。重新開放時會進入下一輪，原單不會解鎖。</Info>
-          <div className="form-footer">
+          <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
             <Button variant="outline" onClick={() => setLock(false)}>
               先不要
             </Button>
@@ -669,11 +700,11 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         title={cancelling?.submitted ? '取消這份餐點？' : '刪除這份草稿？'}
         description={cancelling?.name}
       >
-        <div className="form-stack">
+        <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
           {cancelling?.submitted && (
             <>
               <Info tone="neutral">取消後不列入有效訂餐金額，原紀錄與異動原因仍會保留。</Info>
-              <div className="field">
+              <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
                 <label htmlFor="cancel-reason">
                   取消原因{cancelling.frozen || cancelling.ownerId !== memberId ? '・必填' : '・選填'}
                 </label>
@@ -686,7 +717,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
               </div>
             </>
           )}
-          <div className="form-footer">
+          <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
             <Button variant="outline" onClick={() => setCancelling(null)}>
               保留餐點
             </Button>
@@ -703,11 +734,14 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         description="只列入有效、已送出的餐點，草稿與取消餐點不計。"
         wide
       >
-        <div className="form-stack">
+        <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
           {orders
             .filter((o) => o.submitted && !o.cancelled)
             .map((o) => (
-              <div className="summary-order" key={o.id}>
+              <div
+                className="flex justify-between gap-3.5 py-3 px-0 border-b border-solid border-b-border [&_h3]:mt-[9px] [&_h3]:mb-[5px] [&_h3]:mx-0 [&_h3]:text-[0.95rem] [&_p]:text-xs [&_p]:text-[#94a183] max-md:[&_p]:text-sm max-md:[&_p]:leading-[1.8] [&>strong]:whitespace-nowrap [&>strong]:text-[0.9rem]"
+                key={o.id}
+              >
                 <div>
                   <Status>第 {o.round} 輪</Status>
                   <h3>
@@ -721,7 +755,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
                 <strong>{money(orderTotal(o))}</strong>
               </div>
             ))}
-          <div className="amount-preview">
+          <div className="flex items-center justify-between gap-[15px] rounded-[11px] bg-[#eef6ef] py-4.5 px-5 max-md:px-[17px] [&>span]:text-sm [&>span]:text-[#688b71] [&>span_small]:block [&>span_small]:text-[0.7rem] [&>span_small]:text-[#91a68d] [&>span_small]:mt-[5px] [&>strong]:text-[1.4rem] [&>strong]:text-[#3e7551] [&>strong]:whitespace-nowrap [&>strong]:tracking-[-0.035em] max-md:[&>strong]:text-[1.3rem]">
             <span>餐點小計</span>
             <strong>{money(subtotal)}</strong>
           </div>
@@ -749,13 +783,13 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
         description="餐廳設定、點餐、鎖定與取消的異動紀錄。"
         wide
       >
-        <div className="audit-list">
+        <div className="flex flex-col gap-[25px] [&>article]:relative [&>article]:ml-[7px] [&>article]:pl-[23px] [&>article]:border-l [&>article]:border-solid [&>article]:border-l-[#dfe8d5] [&>article>p]:text-xs [&>article>p]:text-[#98a782] [&>article>p]:mt-[7px] max-md:[&>article>p]:text-sm">
           {data.audit
             .filter((a) => a.restaurantId === r.id)
             .map((a) => (
               <article key={a.id}>
-                <span className="audit-dot" />
-                <div className="audit-top">
+                <span className="absolute size-[9px] left-[-5px] top-1 bg-[#9fba88] border-2 border-solid border-t-white border-r-white border-b-white border-l-white rounded-full" />
+                <div className="flex justify-between gap-2.5 flex-wrap [&_strong]:text-sm max-md:[&_strong]:text-base [&>span]:text-[0.65rem] [&>span]:text-[#a2af90] max-md:[&>span]:text-xs">
                   <strong>{a.action}</strong>
                   <span>
                     {new Date(a.time).toLocaleString('zh-TW', {
@@ -770,7 +804,7 @@ function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
                 <p>
                   {data.members.find((m) => m.id === a.actorId)?.name} · {a.reason}
                 </p>
-                <div className="audit-diff">
+                <div className="grid grid-cols-[48px_1fr] gap-2.5 mt-[13px] p-[13px] bg-[#f6f9f1] rounded-[8px] text-xs text-[#8da076] wrap-anywhere max-md:grid-cols-[52px_1fr] max-md:text-[0.8125rem] max-md:leading-[1.8] [&>span]:text-[#aab895] [&>p]:leading-[1.6]">
                   <span>修改前</span>
                   <p>{a.before}</p>
                   <span>修改後</span>
@@ -850,8 +884,8 @@ function MenuForm({
       title={item ? '編輯菜單品項' : '新增菜單品項'}
       description="品項更新只影響後續點餐，既有訂單會保留原單價。"
     >
-      <form className="form-stack" onSubmit={submit}>
-        <div className="field">
+      <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
+        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
           <label htmlFor="item-name">品項名稱</label>
           <Input
             id="item-name"
@@ -861,8 +895,8 @@ function MenuForm({
             maxLength={80}
           />
         </div>
-        <div className="form-grid">
-          <div className="field">
+        <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
+          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
             <label htmlFor="item-price">單價</label>
             <Input
               id="item-price"
@@ -879,22 +913,22 @@ function MenuForm({
             options={['主食', '一起分享', '飲料', '其他'].map((value) => ({ value, label: value }))}
           />
         </div>
-        <label className="check-line">
+        <label className="flex items-center gap-3 min-h-11 text-sm text-[#6d846b]">
           <Checkbox checked={available} onCheckedChange={(checked) => setAvailable(!!checked)} />
           目前可以點餐
         </label>
         {item && (
-          <div className="field">
+          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
             <label htmlFor="menu-reason">修改原因</label>
             <Textarea id="menu-reason" value={reason} onChange={(e) => setReason(e.target.value)} required />
           </div>
         )}
         {error && (
-          <p className="field-error" role="alert">
+          <p className="text-sm leading-[1.7] text-destructive" role="alert">
             {error}
           </p>
         )}
-        <div className="form-footer">
+        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>
@@ -995,8 +1029,8 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
       title="核對餐廳帳單"
       description="以實際帳單為準，確認後才納入活動結算。"
     >
-      <form className="form-stack" onSubmit={submit}>
-        <div className="detail-lines">
+      <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
+        <div className="flex flex-col gap-3 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:gap-[15px] [&>div]:text-sm [&>div>span]:text-[#8c9d8e] [&>div>strong]:font-medium">
           <div>
             <span>餐點小計</span>
             <strong>{money(subtotal)}</strong>
@@ -1010,7 +1044,7 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
             <strong>{money(estimated)}</strong>
           </div>
         </div>
-        <div className="field">
+        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
           <label htmlFor="bill-total">實際付款總額（含服務費／折扣）</label>
           <Input
             id="bill-total"
@@ -1028,7 +1062,7 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
             .memberIds.map((value) => ({ value, label: data.members.find((m) => m.id === value)!.name }))}
         />
         {extraPayers.map((p, index) => (
-          <div className="form-stack" key={index}>
+          <div className="flex flex-col gap-5.5 max-md:gap-[23px]" key={index}>
             <Choice
               label={`其他代付者 ${index + 1}`}
               value={p.memberId}
@@ -1066,7 +1100,9 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
         >
           新增共同代付者
         </Button>
-        <p className="helper">主要代付者支付扣除其他代付後的餘額；代付者不可重複。</p>
+        <p className="text-muted-foreground text-sm leading-[1.7]">
+          主要代付者支付扣除其他代付後的餘額；代付者不可重複。
+        </p>
         <Choice
           label="核算分攤方式"
           value={manualShares ? 'custom' : 'orders'}
@@ -1094,7 +1130,10 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
         />
         {manualShares &&
           r.memberIds.map((id) => (
-            <div className="field" key={id}>
+            <div
+              className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]"
+              key={id}
+            >
               <label htmlFor={`bill-share-${id}`}>
                 {data.members.find((m) => m.id === id)?.name} 分攤金額
               </label>
@@ -1107,7 +1146,7 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
             </div>
           ))}
         <Info>實付差額預設按餐點比例分配，也可自訂各人金額；分攤合計必須等於實付總額。已有還款會保留。</Info>
-        <div className="field">
+        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
           <label htmlFor="bill-note">核算備註{existing ? '・必填' : '・選填'}</label>
           <Textarea
             id="bill-note"
@@ -1116,8 +1155,8 @@ function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClo
             placeholder="例如：店家折扣、餐點取消、帳單調整"
           />
         </div>
-        {error && <p className="field-error">{error}</p>}
-        <div className="form-footer">
+        {error && <p className="text-sm leading-[1.7] text-destructive">{error}</p>}
+        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>

@@ -55,3 +55,7 @@ The API boundary is `src/mocks/repository.ts`; TanStack Query owns loading and m
 The production output is `dist/`; no application secrets are required for this browser-local frontend. The current Cloudflare Workers deployment uses `pnpm build` followed by `npx wrangler deploy`. `wrangler.jsonc` points to `dist/` and configures `single-page-application` fallback. The legacy catch-all rule in `public/_redirects` is commented out because Workers rejects it as an infinite loop (API error 100324). This preview is also packaged by the existing private Sites workflow in `.openai/hosting.json`.
 
 The GitHub Actions workflow runs lint, typecheck, tests, and build. It is committed as configuration, not a claim that a connected GitHub workflow has already run. Cloudflare/Supabase accounts and production CD are not provisioned by this frontend change. Menu photos now support browser-local multi-image storage and original-image viewing. OCR, cloud image upload, real invitation acceptance, and LINE Pay/bank APIs are deliberately not simulated as completed integrations.
+
+## Styling
+
+頁面、表單、RWD、彈窗與選單直接使用 Tailwind utilities；共用元件透過 `cn` 合併樣式及狀態。`src/styles.css` 僅保留 Tailwind／字型匯入、shadcn 主題變數與全域基礎設定。新增版面樣式請放在元件的 `className`，避免再新增頁面專用 CSS 或用全域選擇器覆寫 shadcn。

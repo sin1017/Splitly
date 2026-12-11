@@ -8,13 +8,13 @@ import { SettlementPage } from '@/features/settlement'
 const rootRoute = createRootRoute({
   component: AppShell,
   notFoundComponent: () => (
-    <div className="empty-state">
+    <div className="empty-state py-9.5 px-5 text-center flex flex-col items-center gap-3 [&>p]:text-sm [&>p]:text-muted-foreground [&>p]:max-w-80">
       <h1>找不到這個頁面</h1>
       <Link to="/overview">回到活動總覽</Link>
     </div>
   ),
   errorComponent: ({ reset }) => (
-    <div className="empty-state">
+    <div className="empty-state py-9.5 px-5 text-center flex flex-col items-center gap-3 [&>p]:text-sm [&>p]:text-muted-foreground [&>p]:max-w-80">
       <h1>頁面暫時出了點狀況</h1>
       <p>資料仍保留在瀏覽器，可以重試載入。</p>
       <button onClick={reset}>重新載入</button>

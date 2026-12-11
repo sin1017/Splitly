@@ -15,14 +15,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   })
   if (query.isPending)
     return (
-      <div className="app-loading">
-        <div className="brand-mark">s</div>
+      <div className="min-h-dvh flex flex-col justify-center items-center gap-6 text-[#78917f] [&_.brand-mark]:text-[2rem] [&_.brand-mark]:size-14.5">
+        <div className="brand-mark inline-grid place-items-center size-[37px] bg-primary rounded-[12px] text-white -rotate-5 max-[1001px]:size-8 [&_svg]:size-[23px] [&_svg]:rotate-5">
+          s
+        </div>
         <p>正在準備這次旅程…</p>
       </div>
     )
   if (query.isError || !query.data)
     return (
-      <div className="app-loading">
+      <div className="min-h-dvh flex flex-col justify-center items-center gap-6 text-[#78917f] [&_.brand-mark]:text-[2rem] [&_.brand-mark]:size-14.5">
         <h1>暫時無法載入帳本</h1>
         <button onClick={() => void query.refetch()}>重新載入</button>
       </div>

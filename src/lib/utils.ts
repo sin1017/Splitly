@@ -6,5 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function cashFlowClass(net: number) {
-  return net > 0 ? 'amount-receive' : net < 0 ? 'amount-pay' : 'amount-neutral'
+  return net > 0
+    ? 'amount-receive text-amount-receive'
+    : net < 0
+      ? 'amount-pay text-amount-pay'
+      : 'amount-neutral text-amount-neutral'
 }
