@@ -56,11 +56,8 @@ export function AppShell() {
   const inviteLink = `${window.location.origin}/overview?demo-invite=${activity?.id || ''}&scope=${encodeURIComponent(inviteScope)}`
   if (!activity)
     return (
-      <main
-        className="max-w-367.5 my-0 mx-auto pt-7 pb-[25px] px-10 max-md:pt-[25px] max-md:pb-[calc(98px+env(safe-area-inset-bottom))] max-[375px]:px-[15px] min-[375px]:max-md:px-5 md:max-[1001px]:px-[23px] min-[1001px]:max-[1201px]:px-[27px] min-[1600px]:pt-9.5"
-        id="main-content"
-      >
-        <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
+      <main className="app-content" id="main-content">
+        <section className="surface">
           <h1>尚未建立活動</h1>
           <p className="my-3">建立旅行或聚餐，開始記錄你的支出</p>
           <Button onClick={() => setCreate(true)}>建立第一個活動</Button>
@@ -86,7 +83,7 @@ export function AppShell() {
           to="/overview"
           className="flex items-center gap-2.5 py-0 px-3 text-[1.9rem] font-bold tracking-[-0.075em] text-[#225744] max-[1001px]:text-[1.7rem]"
         >
-          <span className="brand-mark inline-grid place-items-center size-[37px] bg-primary rounded-[12px] text-white -rotate-5 max-[1001px]:size-8 [&_svg]:size-[23px] [&_svg]:rotate-5">
+          <span className="brand-mark">
             <Layers2 />
           </span>
           <span>
@@ -230,14 +227,11 @@ export function AppShell() {
             </button>
           </div>
         )}
-        <main
-          id="main-content"
-          className="max-w-367.5 my-0 mx-auto pt-7 pb-[25px] px-10 max-md:pt-[25px] max-md:pb-[calc(98px+env(safe-area-inset-bottom))] max-[375px]:px-[15px] min-[375px]:max-md:px-5 md:max-[1001px]:px-[23px] min-[1001px]:max-[1201px]:px-[27px] min-[1600px]:pt-9.5"
-        >
+        <main id="main-content" className="app-content">
           {allowed ? (
             <Outlet />
           ) : (
-            <div className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
+            <div className="surface">
               <Empty
                 icon={Users}
                 title="這次活動沒有你的參與紀錄"
@@ -289,7 +283,7 @@ export function AppShell() {
                   void navigate({ to: '/overview' })
                 }}
               >
-                <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] green">
+                <span className="feature-icon green">
                   <MapPin />
                 </span>
                 <span>
@@ -315,7 +309,7 @@ export function AppShell() {
         </div>
       </Modal>
       <Modal open={invite} onOpenChange={setInvite} title="把好朋友也邀進來。" description={activity.name}>
-        <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
+        <div className="form-stack">
           <div className="bg-[#edf5ee] flex justify-center items-center gap-[25px] rounded-[12px] p-7.5 text-[#72a085] [&_svg:first-child]:size-12.5">
             <Users />
             <Link2 />
@@ -338,7 +332,7 @@ export function AppShell() {
             預覽加入畫面
           </Button>
           {joinPreview && (
-            <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
+            <div className="form-stack">
               <p>
                 你受邀參加：
                 {inviteScope === 'activity'
@@ -378,9 +372,9 @@ export function AppShell() {
         title="重新開始這次示範？"
         description="清除你在這個前端預覽中新增或修改的資料，還原最初的範例。"
       >
-        <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
+        <div className="form-stack">
           <Info tone="amber">這只會重設此瀏覽器的示範資料，讓你重新體驗不同操作與 UI 狀態。</Info>
-          <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
+          <div className="form-actions">
             <Button variant="outline" onClick={() => setResetOpen(false)}>
               保留目前資料
             </Button>

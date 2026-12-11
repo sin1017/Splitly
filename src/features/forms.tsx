@@ -48,7 +48,7 @@ export function NewButton({ compact = false }: { compact?: boolean }) {
       >
         <div className="grid gap-[15px] [&>button]:flex [&>button]:text-left [&>button]:gap-4 [&>button]:border [&>button]:border-solid [&>button]:border-t-border [&>button]:border-r-border [&>button]:border-b-border [&>button]:border-l-border [&>button]:rounded-[12px] [&>button]:py-5.5 [&>button]:px-4.5 [&>button]:items-start max-md:[&>button]:gap-3 max-md:[&>button]:px-[17px] [&>button:hover]:border-[#b0cdb8] [&>button:hover]:bg-[#f9fcf9] [&>button>div]:flex-1 [&>button>div]:min-w-0 [&>button>svg]:text-[#9ab09c] [&>button>svg]:size-4.5 max-md:[&>button>svg]:hidden [&_p]:text-sm [&_p]:text-[#92a18f] [&_p]:mt-[7px] [&_p]:mb-3 [&_p]:mx-0 max-[375px]:[&_p]:text-[0.8125rem] max-md:[&_p]:leading-[1.8] min-[375px]:max-md:[&_p]:text-[0.9rem] [&>button>div>span]:text-xs [&>button>div>span]:text-[#7c9a7d] max-md:[&>button>div>span]:text-[0.8rem] max-[375px]:[&_.feature-icon]:size-8.5">
           <button onClick={() => setView('restaurant')}>
-            <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] green">
+            <span className="feature-icon green">
               <Utensils />
             </span>
             <div>
@@ -59,7 +59,7 @@ export function NewButton({ compact = false }: { compact?: boolean }) {
             <Plus />
           </button>
           <button onClick={() => setView('expense')}>
-            <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] blue">
+            <span className="feature-icon blue">
               <Receipt />
             </span>
             <div>
@@ -154,8 +154,8 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
       description="記錄已經發生的費用，每個人只分攤自己參與的部分。"
       wide
     >
-      <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-5.5 max-md:gap-[23px]">
-        <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
+      <form onSubmit={form.handleSubmit(submit)} className="form-stack">
+        <div className="form-grid">
           <Choice
             label="名稱"
             value={preset}
@@ -163,12 +163,12 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             options={presets.map((value) => ({ value, label: value }))}
           />
           {preset === '其他' && (
-            <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+            <div className="form-field">
               <label htmlFor="custom-name">其他名目</label>
               <Input id="custom-name" placeholder="例如：行李寄放、停車費" {...form.register('customName')} />
             </div>
           )}
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="expense-date">日期</label>
             <Input
               id="expense-date"
@@ -179,12 +179,12 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+        <div className="form-grid">
+          <div className="form-field">
             <label htmlFor="expense-amount">費用金額（新台幣）</label>
             <Input id="expense-amount" inputMode="decimal" placeholder="0.00" {...form.register('amount')} />
             {form.formState.errors.amount && (
-              <p className="text-sm leading-[1.7] text-destructive">{form.formState.errors.amount.message}</p>
+              <p className="form-error">{form.formState.errors.amount.message}</p>
             )}
           </div>
           <Choice
@@ -199,7 +199,7 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         {rate === 'custom' && (
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="service-rate">自訂服務費（%）</label>
             <Input
               id="service-rate"
@@ -209,14 +209,14 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             />
           </div>
         )}
-        <div className="flex items-center justify-between gap-[15px] rounded-[11px] bg-[#eef6ef] py-4.5 px-5 max-md:px-[17px] [&>span]:text-sm [&>span]:text-[#688b71] [&>span_small]:block [&>span_small]:text-[0.7rem] [&>span_small]:text-[#91a68d] [&>span_small]:mt-[5px] [&>strong]:text-[1.4rem] [&>strong]:text-[#3e7551] [&>strong]:whitespace-nowrap [&>strong]:tracking-[-0.035em] max-md:[&>strong]:text-[1.3rem]">
+        <div className="amount-preview">
           <span>
             實付總額 <small>含服務費 {money(previewTotal - previewBase)}</small>
           </span>
           <strong>{money(previewTotal)}</strong>
         </div>
-        <section className="border-t border-solid border-t-border pt-5 flex flex-col gap-[15px]">
-          <div className="field-row flex items-center justify-between gap-3 flex-wrap [&>div]:flex [&>div]:items-center [&>div]:gap-1">
+        <section className="section-stack">
+          <div className="field-row">
             <h3>誰先代付？</h3>
             <Button
               type="button"
@@ -242,7 +242,7 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
                 onChange={(id) => setPayers(payers.map((x, j) => (j === i ? { ...x, memberId: id } : x)))}
                 options={options}
               />
-              <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+              <div className="form-field">
                 <label htmlFor={'payer-' + i}>代付金額</label>
                 <Input
                   id={'payer-' + i}
@@ -267,9 +267,7 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
               )}
             </div>
           ))}
-          <p className="text-muted-foreground text-sm leading-[1.7]">
-            記錄人與代付者可以不同；正式版替他人代記時，需由代付者確認。
-          </p>
+          <p className="muted-note">記錄人與代付者可以不同；正式版替他人代記時，需由代付者確認。</p>
         </section>
         <MemberPicker ids={activity.memberIds} selected={ids} onChange={setIds} />
         <Choice
@@ -300,18 +298,18 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         )}
-        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+        <div className="form-field">
           <label htmlFor="expense-note">
             備註 <span>選填</span>
           </label>
           <Textarea id="expense-note" placeholder="補充這筆費用的細節…" {...form.register('note')} />
         </div>
         {error && (
-          <p className="text-sm leading-[1.7] text-destructive" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
+        <div className="form-actions">
           <Button variant="outline" type="button" onClick={onClose}>
             取消
           </Button>
@@ -409,8 +407,8 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
       description="先讓大家點餐，實付金額與代付者可以稍後核算。"
       wide
     >
-      <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
-        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+      <form className="form-stack" onSubmit={submit}>
+        <div className="form-field">
           <label htmlFor="restaurant-name">餐廳名稱</label>
           <Input
             id="restaurant-name"
@@ -421,14 +419,14 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
             required
           />
         </div>
-        <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
+        <div className="form-grid">
           <Choice
             label="名稱"
             value={title}
             onChange={setTitle}
             options={['早餐', '午餐', '晚餐', '飲料', '其他'].map((value) => ({ value, label: value }))}
           />
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="restaurant-date">日期</label>
             <Input
               id="restaurant-date"
@@ -442,7 +440,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
           </div>
         </div>
         {title === '其他' && (
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="restaurant-custom-title">自訂名稱</label>
             <Input
               id="restaurant-custom-title"
@@ -464,7 +462,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
           ]}
         />
         {rate === 'custom' && (
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="restaurant-service-rate">自訂服務費（%）</label>
             <Input
               id="restaurant-service-rate"
@@ -474,9 +472,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
               placeholder="例如：5、7.5、12"
               required
             />
-            <p className="text-muted-foreground text-sm leading-[1.7]">
-              支援 0–100%，最多兩位小數；點餐預估與核算會使用這個比例。
-            </p>
+            <p className="muted-note">支援 0–100%，最多兩位小數；點餐預估與核算會使用這個比例。</p>
           </div>
         )}
         <MemberPicker label="參與成員" ids={activity.memberIds} selected={ids} onChange={setIds} />
@@ -494,7 +490,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
                 })),
               ]}
             />
-            <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+            <div className="form-field">
               <label htmlFor="restaurant-reason">異動原因</label>
               <Textarea
                 id="restaurant-reason"
@@ -507,11 +503,11 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
         )}
         <Info>餐廳建立者與活動主揪可以管理菜單、鎖定與重新開放點餐。</Info>
         {error && (
-          <p className="text-sm leading-[1.7] text-destructive" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
+        <div className="form-actions">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>
@@ -598,11 +594,11 @@ export function ActivityForm({
       title={existing ? '編輯活動' : '建立新活動'}
       description="一場旅行，或只是想和朋友好好吃一頓。"
     >
-      <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
-        <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] green">
+      <form className="form-stack" onSubmit={submit}>
+        <span className="feature-icon green">
           <CalendarDays />
         </span>
-        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+        <div className="form-field">
           <label htmlFor="activity-name">活動名稱</label>
           <Input
             id="activity-name"
@@ -634,8 +630,8 @@ export function ActivityForm({
           }}
           options={['旅行', '聚餐', '其他'].map((value) => ({ value, label: value }))}
         />
-        <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+        <div className="form-grid">
+          <div className="form-field">
             <label htmlFor="activity-start">開始日期</label>
             <Input
               id="activity-start"
@@ -648,7 +644,7 @@ export function ActivityForm({
               required
             />
           </div>
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="activity-end">結束日期</label>
             <Input
               id="activity-end"
@@ -700,11 +696,11 @@ export function ActivityForm({
           />
         )}
         {error && (
-          <p role="alert" className="text-sm leading-[1.7] text-destructive">
+          <p role="alert" className="form-error">
             {error}
           </p>
         )}
-        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
+        <div className="form-actions">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>
@@ -813,8 +809,8 @@ export function OrderForm({
       title={existing ? '編輯點餐' : item.name}
       description={existing ? '既有餐點保留原單價，所有已送出異動可追蹤。' : restaurant.name}
     >
-      <form className="flex flex-col gap-5.5 max-md:gap-[23px]" onSubmit={submit}>
-        <div className="flex items-center justify-between border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[10px] p-[19px] [&_p]:text-xs [&_p]:text-[#9ca99b] [&_p]:mt-[5px] [&>strong]:text-[#5a7e5f] [&>strong]:font-[550]">
+      <form className="form-stack" onSubmit={submit}>
+        <div className="flex items-center justify-between panel-frame rounded-[10px] p-[19px] [&_p]:text-xs [&_p]:text-[#9ca99b] [&_p]:mt-[5px] [&>strong]:text-[#5a7e5f] [&>strong]:font-[550]">
           <div>
             <h3>{existing?.name || item.name}</h3>
             <p>{item.category}</p>
@@ -853,7 +849,7 @@ export function OrderForm({
           </div>
         </div>
         {item.drink && (
-          <div className="grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px]">
+          <div className="form-grid">
             <Choice
               label="甜度"
               value={sugar}
@@ -878,7 +874,7 @@ export function OrderForm({
           ]}
         />
         {sharing === 'shared' && <MemberPicker ids={restaurant.memberIds} selected={ids} onChange={setIds} />}
-        <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+        <div className="form-field">
           <label htmlFor="order-note">
             特殊要求／備註 <span>選填</span>
           </label>
@@ -891,7 +887,7 @@ export function OrderForm({
           />
         </div>
         {existing?.submitted && (
-          <div className="flex flex-col gap-2 min-w-0 [&>label]:text-sm [&>label]:font-[550] [&>label]:text-[#526b59] [&>label]:leading-normal max-md:[&>label]:text-base [&>label>span]:text-xs [&>label>span]:text-[#a1ada4] [&>label>span]:font-normal [&>label>span]:ml-1 max-md:[&>label>span]:text-[0.8125rem]">
+          <div className="form-field">
             <label htmlFor="order-reason">
               修改原因 <span>{needsReason ? '必填' : '選填'}</span>
             </label>
@@ -905,11 +901,11 @@ export function OrderForm({
           </div>
         )}
         {error && (
-          <p className="text-sm leading-[1.7] text-destructive" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <div className="flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5 [&>[data-slot='button']]:min-h-11 max-md:[&>button]:min-h-12 max-md:[&>button]:text-base max-md:[&>button]:px-5">
+        <div className="form-actions">
           <span className="mr-auto flex flex-col text-[0.7rem] text-[#9ca895] gap-1 [&>strong]:text-[1.1rem] [&>strong]:text-[#4a784c]">
             小計 <strong>{money(price * (quantity || 0))}</strong>
           </span>

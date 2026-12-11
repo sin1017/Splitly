@@ -213,7 +213,7 @@ export function Choice({
     selected = options.find((o) => o.value === value)
   return (
     <div className="choice-field flex min-w-0 flex-col gap-2">
-      <label htmlFor={id} className="text-sm leading-normal font-[550] text-[#526b59] max-md:text-base">
+      <label htmlFor={id} className="form-label">
         {label}
       </label>
       <Select
@@ -259,6 +259,18 @@ export function Choice({
     </div>
   )
 }
+function MemberPickerAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      type="button"
+      className="min-h-8 px-[9px] py-[5px] text-xs text-[#8c9c8d]"
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  )
+}
 export function MemberPicker({
   ids,
   selected,
@@ -276,27 +288,13 @@ export function MemberPicker({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm leading-normal font-[550] text-[#526b59] max-md:text-base">
+        <span className="form-label">
           {label}
           <span className="text-muted-foreground">（{selected.length} 人）</span>
         </span>
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            type="button"
-            className="min-h-8 px-[9px] py-[5px] text-xs text-[#8c9c8d]"
-            onClick={() => onChange([...ids])}
-          >
-            全選
-          </Button>
-          <Button
-            variant="ghost"
-            type="button"
-            className="min-h-8 px-[9px] py-[5px] text-xs text-[#8c9c8d]"
-            onClick={() => onChange([])}
-          >
-            清除
-          </Button>
+          <MemberPickerAction onClick={() => onChange([...ids])}>全選</MemberPickerAction>
+          <MemberPickerAction onClick={() => onChange([])}>清除</MemberPickerAction>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-2 max-[375px]:gap-2">

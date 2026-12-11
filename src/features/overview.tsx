@@ -124,7 +124,7 @@ export function OverviewPage() {
         </div>
       </section>
       <div className="grid grid-cols-3 gap-[19px] mb-7 max-[375px]:gap-[7px] max-md:mb-5.5 min-[375px]:max-md:gap-[9px]">
-        <article className="relative bg-white border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[13px] py-5.5 px-6 flex flex-col gap-2 max-md:rounded-[11px] max-[375px]:py-3.5 max-[375px]:px-[9px] min-[375px]:max-md:py-4 min-[375px]:max-md:px-3 md:max-[1001px]:py-4.5 md:max-[1001px]:px-4 min-[1001px]:max-[1201px]:px-[19px] [&>strong]:text-[1.75rem] [&>strong]:tracking-[-0.035em] [&>strong]:font-semibold [&>strong]:text-[#345b43] max-[375px]:[&>strong]:text-[0.9rem] max-md:[&>strong]:tracking-[-0.04em] max-md:[&>strong]:whitespace-nowrap min-[375px]:max-md:[&>strong]:text-[1.05rem] md:max-[1201px]:[&>strong]:text-[1.55rem] [&>small]:text-xs [&>small]:text-[#7a8e71] max-md:[&>small]:text-[0.625rem] max-md:[&>small]:leading-[1.8]">
+        <article className="summary-card">
           <span className="inline-flex items-center justify-center shrink-0 size-[35px] rounded-[10px] bg-[#eff4f0] text-[#4d7b62] absolute top-5 right-[21px] max-[1001px]:hidden max-[1201px]:size-[31px] max-[1201px]:right-[15px] [&.sage]:bg-[#e9f3ec] [&.sage]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] [&_svg]:size-[17px] sage">
             <Wallet />
           </span>
@@ -132,7 +132,7 @@ export function OverviewPage() {
           <strong>{money(total)}</strong>
           <small>{expenses.length} 筆已入帳支出</small>
         </article>
-        <article className="relative bg-white border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[13px] py-5.5 px-6 flex flex-col gap-2 max-md:rounded-[11px] max-[375px]:py-3.5 max-[375px]:px-[9px] min-[375px]:max-md:py-4 min-[375px]:max-md:px-3 md:max-[1001px]:py-4.5 md:max-[1001px]:px-4 min-[1001px]:max-[1201px]:px-[19px] [&>strong]:text-[1.75rem] [&>strong]:tracking-[-0.035em] [&>strong]:font-semibold [&>strong]:text-[#345b43] max-[375px]:[&>strong]:text-[0.9rem] max-md:[&>strong]:tracking-[-0.04em] max-md:[&>strong]:whitespace-nowrap min-[375px]:max-md:[&>strong]:text-[1.05rem] md:max-[1201px]:[&>strong]:text-[1.55rem] [&>small]:text-xs [&>small]:text-[#7a8e71] max-md:[&>small]:text-[0.625rem] max-md:[&>small]:leading-[1.8]">
+        <article className="summary-card">
           <span className="inline-flex items-center justify-center shrink-0 size-[35px] rounded-[10px] bg-[#eff4f0] text-[#4d7b62] absolute top-5 right-[21px] max-[1001px]:hidden max-[1201px]:size-[31px] max-[1201px]:right-[15px] [&.sage]:bg-[#e9f3ec] [&.sage]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] [&_svg]:size-[17px] blue">
             <Receipt />
           </span>
@@ -140,7 +140,7 @@ export function OverviewPage() {
           <strong>{money(mine.share)}</strong>
           <small>依實際參與與共享計算</small>
         </article>
-        <article className="relative bg-white border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[13px] py-5.5 px-6 flex flex-col gap-2 max-md:rounded-[11px] max-[375px]:py-3.5 max-[375px]:px-[9px] min-[375px]:max-md:py-4 min-[375px]:max-md:px-3 md:max-[1001px]:py-4.5 md:max-[1001px]:px-4 min-[1001px]:max-[1201px]:px-[19px] [&>strong]:text-[1.75rem] [&>strong]:tracking-[-0.035em] [&>strong]:font-semibold [&>strong]:text-[#345b43] max-[375px]:[&>strong]:text-[0.9rem] max-md:[&>strong]:tracking-[-0.04em] max-md:[&>strong]:whitespace-nowrap min-[375px]:max-md:[&>strong]:text-[1.05rem] md:max-[1201px]:[&>strong]:text-[1.55rem] [&>small]:text-xs [&>small]:text-[#7a8e71] max-md:[&>small]:text-[0.625rem] max-md:[&>small]:leading-[1.8]">
+        <article className="summary-card">
           <span className="inline-flex items-center justify-center shrink-0 size-[35px] rounded-[10px] bg-[#eff4f0] text-[#4d7b62] absolute top-5 right-[21px] max-[1001px]:hidden max-[1201px]:size-[31px] max-[1201px]:right-[15px] [&.sage]:bg-[#e9f3ec] [&.sage]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] [&_svg]:size-[17px] peach">
             <CreditCard />
           </span>
@@ -154,15 +154,12 @@ export function OverviewPage() {
       </div>
       <PendingRestaurantBills />
       <div className="grid grid-cols-[minmax(0,_1.55fr)_minmax(260px,_1fr)] gap-5.5 mb-6 max-[1001px]:grid-cols-1 max-[1201px]:gap-4.5 max-md:mb-5 min-[1001px]:max-[1201px]:grid-cols-[1.35fr_1fr] min-[1600px]:grid-cols-[1.6fr_1fr]">
-        <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
+        <section className="surface">
           <SectionHeading
             title="一起點餐"
             subtitle="想吃什麼，就一起選吧。"
             action={
-              <Link
-                to="/orders"
-                className="inline-flex items-center gap-[5px] text-[0.8125rem] text-[#6d8175] whitespace-nowrap [&_svg]:size-[15px] [&:hover]:text-primary"
-              >
+              <Link to="/orders" className="inline-link">
                 查看全部 <ArrowUpRight />
               </Link>
             }
@@ -209,10 +206,10 @@ export function OverviewPage() {
             />
           )}
         </section>
-        <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 pb-[17px] max-[1001px]:hidden">
+        <section className="surface pb-[17px] max-[1001px]:hidden">
           <SectionHeading title="這次，還有這些事" />
           <div className="flex gap-[13px] my-6 mx-0 [&_.feature-icon]:size-8.5 [&_.feature-icon]:rounded-[9px] [&_.feature-icon>svg]:size-[17px] [&_h3]:text-[0.8125rem] [&_p]:text-[0.8125rem] [&_p]:text-[#6f835f] [&_p]:mt-[5px] [&_p]:mb-[7px] [&_p]:mx-0 [&_p]:leading-[1.8] [&_a]:text-[0.8125rem] [&_a]:text-[#6f835f]">
-            <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] green">
+            <span className="feature-icon green">
               <Utensils />
             </span>
             <div>
@@ -224,16 +221,13 @@ export function OverviewPage() {
                   ? '確認餐點與共享成員，送出你的選擇。'
                   : '主揪與餐廳建立者可以重新開放加點。'}
               </p>
-              <Link
-                to="/orders"
-                className="inline-flex items-center gap-[5px] text-[0.8125rem] text-[#6d8175] whitespace-nowrap [&_svg]:size-[15px] [&:hover]:text-primary"
-              >
+              <Link to="/orders" className="inline-link">
                 去點餐 <ArrowUpRight />
               </Link>
             </div>
           </div>
           <div className="flex gap-[13px] my-6 mx-0 [&_.feature-icon]:size-8.5 [&_.feature-icon]:rounded-[9px] [&_.feature-icon>svg]:size-[17px] [&_h3]:text-[0.8125rem] [&_p]:text-[0.8125rem] [&_p]:text-[#6f835f] [&_p]:mt-[5px] [&_p]:mb-[7px] [&_p]:mx-0 [&_p]:leading-[1.8] [&_a]:text-[0.8125rem] [&_a]:text-[#6f835f]">
-            <span className="feature-icon inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px] [&.green]:bg-[#e9f3ec] [&.green]:text-[#41836a] [&.blue]:bg-[#edf2fb] [&.blue]:text-[#6688b7] [&.peach]:bg-[#fcf0e7] [&.peach]:text-[#bd8a64] peach">
+            <span className="feature-icon peach">
               <CreditCard />
             </span>
             <div>
@@ -245,10 +239,7 @@ export function OverviewPage() {
                   : '每一筆，都有清楚的去向'}
               </h3>
               <p>查看代付、分攤與還款，彼此都安心。</p>
-              <Link
-                to="/settlement"
-                className="inline-flex items-center gap-[5px] text-[0.8125rem] text-[#6d8175] whitespace-nowrap [&_svg]:size-[15px] [&:hover]:text-primary"
-              >
+              <Link to="/settlement" className="inline-link">
                 查看結算 <ArrowUpRight />
               </Link>
             </div>
@@ -263,15 +254,12 @@ export function OverviewPage() {
           </div>
         </section>
       </div>
-      <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 mb-5.5 max-md:[&_.section-heading>div>p]:hidden">
+      <section className="surface mb-5.5 max-md:[&_.section-heading>div>p]:hidden">
         <SectionHeading
           title="最近的支出"
           subtitle="有人先付，也有人一起分擔。"
           action={
-            <Link
-              to="/expenses"
-              className="inline-flex items-center gap-[5px] text-[0.8125rem] text-[#6d8175] whitespace-nowrap [&_svg]:size-[15px] [&:hover]:text-primary"
-            >
+            <Link to="/expenses" className="inline-link">
               費用明細 <ArrowUpRight />
             </Link>
           }
@@ -331,7 +319,7 @@ export function ActivitiesPage() {
           </Button>
         }
       />
-      <div className="filter-tabs inline-flex bg-[#edf2ed] rounded-[9px] p-1 gap-1 items-center mb-5.5 [&>button]:py-[9px] [&>button]:px-4.5 [&>button]:rounded-[7px] [&>button]:text-[#90a08d] [&>button]:text-[0.8125rem] [&>button]:whitespace-nowrap max-md:[&>button]:px-4 max-md:[&>button]:text-sm max-md:[&>button]:min-h-10.5 [&>button.active]:bg-white [&>button.active]:text-[#50734f] [&>button.active]:shadow-[0_1px_3px_#253b2520] [&>button>span]:text-[0.65rem] [&>button>span]:opacity-75 [&>button>span]:ml-[7px] max-md:[&>button>span]:text-[0.6875rem] [&.compact]:flex [&.compact]:mt-[17px] [&.compact]:mb-5 [&.compact]:mx-0 [&.compact>button]:flex-1 [&.compact>button]:py-2 [&.compact>button]:px-2.5">
+      <div className="filter-tabs">
         <button className={filter === 'active' ? 'active' : ''} onClick={() => setFilter('active')}>
           進行中
         </button>
@@ -341,10 +329,7 @@ export function ActivitiesPage() {
       </div>
       <div className="grid grid-cols-2 gap-[25px] max-md:grid-cols-1 max-md:gap-5.5 md:max-[1001px]:gap-4.5">
         {activities.map((a, i) => (
-          <article
-            className="bg-white border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] overflow-hidden"
-            key={a.id}
-          >
+          <article className="bg-white panel-frame rounded-[15px] overflow-hidden" key={a.id}>
             <div
               className={
                 'relative bg-[#e8f1e4] h-[175px] flex items-center justify-between overflow-hidden p-7.5 text-[#9ab28a] max-md:h-40 max-[1001px]:p-[25px] md:max-[1001px]:h-37.5 [&>span:first-child]:text-[3rem] [&>span:first-child]:tracking-[0.12em] [&>span:first-child]:text-[#729268] [&>span:first-child]:font-medium max-[1001px]:[&>span:first-child]:text-[2.3rem] [&>svg]:size-27.5 [&>svg]:stroke-[1] [&>svg]:rotate-14 [&>svg]:opacity-70 [&>svg]:mr-2.5 max-[1001px]:[&>svg]:size-22.5 [&>.status-badge]:absolute [&>.status-badge]:top-5 [&>.status-badge]:right-5 [&>.status-badge]:bg-white [&>.status-badge]:text-[#89a07d] [&.cover-1]:bg-[#f8eee6] [&.cover-1]:text-[#c4a88f] [&.cover-1>span:first-child]:text-[#aa8b6f] [&.cover-2]:bg-[#e9edf5] [&.cover-2]:text-[#a1aec6] cover-' +
@@ -356,7 +341,7 @@ export function ActivitiesPage() {
               <Status>{a.purpose}</Status>
             </div>
             <div className="p-6 max-md:p-5.5 [&_h2]:text-[1.1rem] [&>p]:flex [&>p]:gap-[7px] [&>p]:items-center [&>p]:text-[#9aa591] [&>p]:text-xs [&>p]:mt-2.5 max-md:[&>p]:text-[0.8rem] max-md:[&>p]:flex-wrap [&>p>svg]:size-3.5">
-              <div className="field-row flex items-center justify-between gap-3 flex-wrap [&>div]:flex [&>div]:items-center [&>div]:gap-1">
+              <div className="field-row">
                 <h2>{a.name}</h2>
                 {a.closed && <Check className="text-primary size-5" />}
               </div>
@@ -384,7 +369,7 @@ export function ActivitiesPage() {
         ))}
       </div>
       {!activities.length && (
-        <div className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
+        <div className="surface">
           <Empty
             icon={CalendarDays}
             title={filter === 'closed' ? '還沒有過往活動' : '還沒有進行中的活動'}
@@ -413,7 +398,7 @@ export function MembersPage() {
   return (
     <>
       <PageHeading title="一起出發的夥伴" subtitle="加入活動，不代表需要分攤每一筆費用。" />
-      <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5">
+      <section className="surface">
         <SectionHeading
           title="參與與分攤對照表"
           subtitle="點餐參與範圍與已入帳支出分開列示；— 代表沒有分攤。"
@@ -472,10 +457,10 @@ export function MembersPage() {
           const ledger = balances(data, activityId).find((r) => r.memberId === id)!
           return (
             <article
-              className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 [&>h2]:mt-[17px] [&>h2]:text-[1.1rem] max-md:[&>h2]:text-[1.15rem] [&>p]:text-[#6a7c65] [&>p]:text-sm [&>p]:mt-1.5 [&>p]:mb-5 [&>p]:mx-0 [&_.member-participation]:flex [&_.member-participation]:flex-col [&_.member-participation]:gap-2.5 [&_.member-participation]:min-h-22.5 max-md:[&_.member-participation]:min-h-0 max-md:[&_.member-participation]:mb-[3px] [&_.line-summary]:border-t [&_.line-summary]:border-solid [&_.line-summary]:border-t-border [&_.line-summary]:pt-4.5 [&_.line-summary]:mt-4.5 [&_.line-summary]:text-[0.8125rem] [&_.line-summary]:flex [&_.line-summary]:items-center [&_.line-summary]:justify-between [&_.line-summary]:gap-2.5 max-md:[&_.line-summary]:text-[0.9rem] max-md:grid max-md:grid-cols-1 max-md:gap-0 max-md:[&>.field-row_.member-avatar]:size-12"
+              className="surface [&>h2]:mt-[17px] [&>h2]:text-[1.1rem] max-md:[&>h2]:text-[1.15rem] [&>p]:text-[#6a7c65] [&>p]:text-sm [&>p]:mt-1.5 [&>p]:mb-5 [&>p]:mx-0 [&_.member-participation]:flex [&_.member-participation]:flex-col [&_.member-participation]:gap-2.5 [&_.member-participation]:min-h-22.5 max-md:[&_.member-participation]:min-h-0 max-md:[&_.member-participation]:mb-[3px] [&_.line-summary]:border-t [&_.line-summary]:border-solid [&_.line-summary]:border-t-border [&_.line-summary]:pt-4.5 [&_.line-summary]:mt-4.5 [&_.line-summary]:text-[0.8125rem] [&_.line-summary]:flex [&_.line-summary]:items-center [&_.line-summary]:justify-between [&_.line-summary]:gap-2.5 max-md:[&_.line-summary]:text-[0.9rem] max-md:grid max-md:grid-cols-1 max-md:gap-0 max-md:[&>.field-row_.member-avatar]:size-12"
               key={id}
             >
-              <div className="field-row flex items-center justify-between gap-3 flex-wrap [&>div]:flex [&>div]:items-center [&>div]:gap-1">
+              <div className="field-row">
                 <Avatar member={m} />
                 <Status tone={id === activity.hostId ? 'green' : 'neutral'}>
                   {id === activity.hostId ? '活動主揪' : '參與成員'}
@@ -501,7 +486,7 @@ export function MembersPage() {
           )
         })}
       </div>
-      <div className="surface border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 flex gap-[17px] mt-5.5 bg-[#f4f8f2] max-md:gap-3 max-md:pt-[19px] max-md:pb-[19px] max-md:px-[19px] [&>svg]:size-[25px] [&>svg]:text-[#92aa84] [&>svg]:shrink-0 [&_h3]:text-sm max-md:[&_h3]:text-[0.9rem] [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-2 max-md:[&_p]:leading-[1.9]">
+      <div className="surface panel-frame rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 flex gap-[17px] mt-5.5 bg-[#f4f8f2] max-md:gap-3 max-md:pt-[19px] max-md:pb-[19px] max-md:px-[19px] [&>svg]:size-[25px] [&>svg]:text-[#92aa84] [&>svg]:shrink-0 [&_h3]:text-sm max-md:[&_h3]:text-[0.9rem] [&_p]:text-sm [&_p]:text-[#6a7c65] [&_p]:mt-2 max-md:[&_p]:leading-[1.9]">
         <Users />
         <div>
           <h3>一起記帳，也尊重每個人的參與範圍。</h3>

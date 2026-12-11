@@ -58,4 +58,10 @@ The GitHub Actions workflow runs lint, typecheck, tests, and build. It is commit
 
 ## Styling
 
-頁面、表單、RWD、彈窗與選單直接使用 Tailwind utilities；共用元件透過 `cn` 合併樣式及狀態。`src/styles.css` 僅保留 Tailwind／字型匯入、shadcn 主題變數與全域基礎設定。新增版面樣式請放在元件的 `className`，避免再新增頁面專用 CSS 或用全域選擇器覆寫 shadcn。
+頁面仍以 Tailwind 為基礎。重複出現的完整組合集中在 `src/styles/shared.css`，使用 Tailwind `@utility` 建立可重用 class；單一頁面特有的間距與排版保留在元件的 `className`。`src/styles.css` 負責匯入、主題變數與全域基礎設定。
+
+- `surface`／`panel-frame`：共用卡片背景、邊框與外觀。
+- `form-field`、`form-stack`、`form-grid`、`form-actions`：表單欄位、間距、手機排版與底部操作區。
+- `summary-card`、`filter-tabs`、`feature-icon`、`detail-lines`：統計卡、篩選列、圖示容器與明細列。
+- 共用 class 可搭配頁面 utilities，例如 `className="surface mt-5"`。避免另外新增整頁的覆寫規則。
+- shadcn 按鈕沿用元件 variants；實心刪除按鈕共用 `variant="danger"`，選人按鈕共用 `MemberPickerAction`，避免與元件預設 utilities 互相覆蓋。

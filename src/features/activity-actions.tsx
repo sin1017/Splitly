@@ -104,16 +104,11 @@ export function ActivityActions({ activity }: { activity: Activity }) {
               {error}
             </p>
           )}
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="action-row">
             <Button type="button" variant="outline" disabled={pending} onClick={() => setDeleting(false)}>
               保留活動
             </Button>
-            <Button
-              type="button"
-              disabled={pending}
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={() => void remove()}
-            >
+            <Button type="button" disabled={pending} variant="danger" onClick={() => void remove()}>
               {pending ? '刪除中…' : '確認刪除活動'}
             </Button>
           </div>

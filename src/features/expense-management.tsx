@@ -104,15 +104,11 @@ export function ExpenseActions({ expense, onDeleted }: { expense: Expense; onDel
               {error}
             </p>
           )}
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="action-row">
             <Button type="button" variant="outline" disabled={pending} onClick={() => setDeleting(false)}>
               保留支出
             </Button>
-            <Button
-              type="submit"
-              className="bg-destructive text-white hover:bg-destructive/90"
-              disabled={pending}
-            >
+            <Button type="submit" variant="danger" disabled={pending}>
               確認刪除支出
             </Button>
           </div>
@@ -220,7 +216,7 @@ function ExpenseAmountForm({ expense, onClose }: { expense: Expense; onClose: ()
             {error}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="action-row">
           <Button type="button" variant="outline" onClick={onClose}>
             取消
           </Button>

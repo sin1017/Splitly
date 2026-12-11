@@ -1,0 +1,209 @@
+/* Shared Tailwind compositions. Keep one-off styles in component className. */
+
+@utility summary-card {
+  @apply relative bg-white panel-frame rounded-[13px] py-5.5 px-6 flex flex-col gap-2 max-md:rounded-[11px] max-[375px]:py-3.5 max-[375px]:px-[9px] min-[375px]:max-md:py-4 min-[375px]:max-md:px-3 md:max-[1001px]:py-4.5 md:max-[1001px]:px-4 min-[1001px]:max-[1201px]:px-[19px];
+
+  & > strong {
+    @apply text-[1.75rem] tracking-[-0.035em] font-semibold text-[#345b43] max-[375px]:text-[0.9rem] max-md:tracking-[-0.04em] max-md:whitespace-nowrap min-[375px]:max-md:text-[1.05rem] md:max-[1201px]:text-[1.55rem];
+  }
+
+  & > small {
+    @apply text-xs text-[#7a8e71] max-md:text-[0.625rem] max-md:leading-[1.8];
+  }
+}
+
+@utility filter-tabs {
+  @apply inline-flex bg-[#edf2ed] rounded-[9px] p-1 gap-1 items-center mb-5.5;
+
+  & > button {
+    @apply py-[9px] px-4.5 rounded-[7px] text-[#90a08d] text-[0.8125rem] whitespace-nowrap max-md:px-4 max-md:text-sm max-md:min-h-10.5;
+  }
+
+  & > button.active {
+    @apply bg-white text-[#50734f] shadow-[0_1px_3px_#253b2520];
+  }
+
+  & > button > span {
+    @apply text-[0.65rem] opacity-75 ml-[7px] max-md:text-[0.6875rem];
+  }
+
+  &.compact {
+    @apply flex mt-[17px] mb-5 mx-0;
+  }
+
+  &.compact > button {
+    @apply flex-1 py-2 px-2.5;
+  }
+}
+
+@utility form-actions {
+  @apply flex justify-end items-center gap-3 mt-1 mb-[-24px] mx-[-27px] py-5 px-[27px] bg-[#fcfdfb] border-t border-solid border-t-border sticky bottom-[-24px] z-1 max-md:mt-[3px] max-md:mb-[calc(-25px_-_env(safe-area-inset-bottom))] max-[375px]:mx-[-18px] max-md:pt-[17px] max-md:pb-[calc(17px+env(safe-area-inset-bottom))] max-[375px]:px-4.5 max-md:bg-white max-md:bottom-[calc(-25px_-_env(safe-area-inset-bottom))] min-[375px]:max-md:mx-[-22px] min-[375px]:max-md:px-5.5;
+
+  & > [data-slot='button'] {
+    @apply min-h-11;
+  }
+
+  & > button {
+    @apply max-md:min-h-12 max-md:text-base max-md:px-5;
+  }
+}
+
+@utility amount-preview {
+  @apply flex items-center justify-between gap-[15px] rounded-[11px] bg-[#eef6ef] py-4.5 px-5 max-md:px-[17px];
+
+  & > span {
+    @apply text-sm text-[#688b71];
+  }
+
+  & > span small {
+    @apply block text-[0.7rem] text-[#91a68d] mt-[5px];
+  }
+
+  & > strong {
+    @apply text-[1.4rem] text-[#3e7551] whitespace-nowrap tracking-[-0.035em] max-md:text-[1.3rem];
+  }
+}
+
+@utility form-field {
+  @apply flex flex-col gap-2 min-w-0;
+
+  & > label {
+    @apply text-sm font-[550] text-[#526b59] leading-normal max-md:text-base;
+  }
+
+  & > label > span {
+    @apply text-xs text-[#a1ada4] font-normal ml-1 max-md:text-[0.8125rem];
+  }
+}
+
+@utility feature-icon {
+  @apply inline-flex items-center justify-center shrink-0 size-11 rounded-[12px] bg-[#eff4f0] text-[#4d7b62] max-md:size-[41px];
+
+  &.green {
+    @apply bg-[#e9f3ec] text-[#41836a];
+  }
+
+  &.blue {
+    @apply bg-[#edf2fb] text-[#6688b7];
+  }
+
+  &.peach {
+    @apply bg-[#fcf0e7] text-[#bd8a64];
+  }
+}
+
+@utility app-content {
+  @apply max-w-367.5 my-0 mx-auto pt-7 pb-[25px] px-10 max-md:pt-[25px] max-md:pb-[calc(98px+env(safe-area-inset-bottom))] max-[375px]:px-[15px] min-[375px]:max-md:px-5 md:max-[1001px]:px-[23px] min-[1001px]:max-[1201px]:px-[27px] min-[1600px]:pt-9.5;
+}
+
+@utility surface {
+  @apply bg-card panel-frame rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5;
+}
+
+@utility detail-lines {
+  @apply flex flex-col gap-3;
+
+  & > div {
+    @apply flex items-center justify-between gap-[15px] text-sm;
+  }
+
+  & > div > span {
+    @apply text-[#8c9d8e];
+  }
+
+  & > div > strong {
+    @apply font-medium;
+  }
+}
+
+@utility allocation-row {
+  @apply flex gap-2.5 items-center text-sm py-1.5 px-0 max-md:text-base max-md:py-2;
+
+  & > strong {
+    @apply ml-auto font-medium;
+  }
+
+  & > span:not(.member-avatar) {
+    @apply text-[#718771];
+  }
+}
+
+@utility brand-mark {
+  @apply inline-grid place-items-center size-[37px] bg-primary rounded-[12px] text-white -rotate-5 max-[1001px]:size-8;
+
+  & svg {
+    @apply size-[23px] rotate-5;
+  }
+}
+
+@utility inline-link {
+  @apply inline-flex items-center gap-[5px] text-[0.8125rem] text-[#6d8175] whitespace-nowrap;
+
+  & svg {
+    @apply size-[15px];
+  }
+
+  &:hover {
+    @apply text-primary;
+  }
+}
+
+@utility app-loading {
+  @apply min-h-dvh flex flex-col justify-center items-center gap-6 text-[#78917f];
+
+  & .brand-mark {
+    @apply text-[2rem] size-14.5;
+  }
+}
+
+@utility empty-state {
+  @apply py-9.5 px-5 text-center flex flex-col items-center gap-3;
+
+  & > p {
+    @apply text-sm text-muted-foreground max-w-80;
+  }
+}
+
+@utility media-preview {
+  @apply w-full h-auto panel-frame rounded-[10px];
+}
+
+@utility field-row {
+  @apply flex items-center justify-between gap-3 flex-wrap;
+
+  & > div {
+    @apply flex items-center gap-1;
+  }
+}
+
+@utility panel-frame {
+  @apply border border-solid border-border;
+}
+
+@utility section-stack {
+  @apply border-t border-solid border-t-border pt-5 flex flex-col gap-[15px];
+}
+
+@utility form-label {
+  @apply text-sm leading-normal font-[550] text-[#526b59] max-md:text-base;
+}
+
+@utility form-grid {
+  @apply grid grid-cols-2 gap-[17px] max-md:grid-cols-1 max-md:gap-[23px];
+}
+
+@utility muted-note {
+  @apply text-muted-foreground text-sm leading-[1.7];
+}
+
+@utility form-stack {
+  @apply flex flex-col gap-5.5 max-md:gap-[23px];
+}
+
+@utility form-error {
+  @apply text-sm leading-[1.7] text-destructive;
+}
+
+@utility action-row {
+  @apply flex flex-wrap justify-end gap-3;
+}

@@ -22,7 +22,7 @@ export function ExpenseDetail({ expense, onClose }: { expense: Expense; onClose:
       title={e.name}
       description={`${e.date} · ${name(e.creatorId)}記錄`}
     >
-      <div className="flex flex-col gap-5.5 max-md:gap-[23px]">
+      <div className="form-stack">
         <div className="flex items-center justify-between gap-3">
           <Status>{e.category}</Status>
           <ExpenseActions expense={e} onDeleted={onClose} />
@@ -46,7 +46,7 @@ export function ExpenseDetail({ expense, onClose }: { expense: Expense; onClose:
           {money(e.total)}
           <span>實付總額</span>
         </div>
-        <div className="flex flex-col gap-3 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:gap-[15px] [&>div]:text-sm [&>div>span]:text-[#8c9d8e] [&>div>strong]:font-medium">
+        <div className="detail-lines">
           <div>
             <span>費用金額</span>
             <strong>{money(e.base)}</strong>
@@ -56,26 +56,20 @@ export function ExpenseDetail({ expense, onClose }: { expense: Expense; onClose:
             <strong>{money(e.service)}</strong>
           </div>
         </div>
-        <section className="border-t border-solid border-t-border pt-5 flex flex-col gap-[15px]">
+        <section className="section-stack">
           <h3>代付明細</h3>
           {e.payers.map((p) => (
-            <div
-              className="flex gap-2.5 items-center text-sm py-1.5 px-0 max-md:text-base max-md:py-2 [&>strong]:ml-auto [&>strong]:font-medium [&>span:not(.member-avatar)]:text-[#718771]"
-              key={p.memberId}
-            >
+            <div className="allocation-row" key={p.memberId}>
               <Avatar member={data.members.find((m) => m.id === p.memberId)} small />
               <span>{name(p.memberId)}</span>
               <strong>{money(p.amount)}</strong>
             </div>
           ))}
         </section>
-        <section className="border-t border-solid border-t-border pt-5 flex flex-col gap-[15px]">
+        <section className="section-stack">
           <h3>分攤明細</h3>
           {e.shares.map((p) => (
-            <div
-              className="flex gap-2.5 items-center text-sm py-1.5 px-0 max-md:text-base max-md:py-2 [&>strong]:ml-auto [&>strong]:font-medium [&>span:not(.member-avatar)]:text-[#718771]"
-              key={p.memberId}
-            >
+            <div className="allocation-row" key={p.memberId}>
               <Avatar member={data.members.find((m) => m.id === p.memberId)} small />
               <span>{name(p.memberId)}</span>
               <strong>{money(p.amount)}</strong>
@@ -123,7 +117,7 @@ export function ExpensesPage() {
       />
       <PendingRestaurantBills />
       <div className="flex items-center justify-between gap-5 max-md:items-stretch max-md:gap-[15px] max-md:flex-col [&_.filter-tabs]:mb-0">
-        <div className="filter-tabs inline-flex bg-[#edf2ed] rounded-[9px] p-1 gap-1 items-center mb-5.5 [&>button]:py-[9px] [&>button]:px-4.5 [&>button]:rounded-[7px] [&>button]:text-[#90a08d] [&>button]:text-[0.8125rem] [&>button]:whitespace-nowrap max-md:[&>button]:px-4 max-md:[&>button]:text-sm max-md:[&>button]:min-h-10.5 [&>button.active]:bg-white [&>button.active]:text-[#50734f] [&>button.active]:shadow-[0_1px_3px_#253b2520] [&>button>span]:text-[0.65rem] [&>button>span]:opacity-75 [&>button>span]:ml-[7px] max-md:[&>button>span]:text-[0.6875rem] [&.compact]:flex [&.compact]:mt-[17px] [&.compact]:mb-5 [&.compact]:mx-0 [&.compact>button]:flex-1 [&.compact>button]:py-2 [&.compact>button]:px-2.5">
+        <div className="filter-tabs">
           <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
             活動總表
           </button>
@@ -151,7 +145,7 @@ export function ExpensesPage() {
           </button>
         ))}
       </div>
-      <section className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 pb-[7px] mb-5.5 overflow-hidden max-md:pt-5 max-md:px-[19px]">
+      <section className="surface pb-[7px] mb-5.5 overflow-hidden max-md:pt-5 max-md:px-[19px]">
         <div className="flex items-center justify-between gap-[15px] pt-0 pb-5 px-0 max-md:border-b max-md:border-solid max-md:border-b-border [&>strong]:text-[1.3rem] [&>strong]:text-[#4f794e] [&>strong]:tracking-[-0.03em] max-md:[&>strong]:text-[1.2rem] [&_p]:text-[0.7rem] [&_p]:text-[#a1aa95] [&_p]:mt-1 max-md:[&_p]:text-xs max-md:[&_p]:mt-[7px]">
           <div>
             <h2>{filter === 'mine' ? '我的消費與代付' : '共同費用總表'}</h2>
@@ -264,7 +258,7 @@ export function ExpensesPage() {
         )}
       </section>
       {filter === 'mine' && mine && (
-        <div className="surface bg-card border border-solid border-t-border border-r-border border-b-border border-l-border rounded-[15px] p-[25px] max-md:rounded-[12px] max-md:p-5 md:max-[1201px]:p-5.5 flex justify-between gap-5 mb-5.5 max-md:gap-3.5 max-md:flex-wrap [&>span]:flex [&>span]:flex-col [&>span]:gap-2.5 [&>span]:text-xs [&>span]:text-[#94a187] max-md:[&>span]:gap-[9px] [&_strong]:text-[1.2rem] [&_strong]:text-[#5e7d51] max-md:[&_strong]:text-[1.05rem]">
+        <div className="surface flex justify-between gap-5 mb-5.5 max-md:gap-3.5 max-md:flex-wrap [&>span]:flex [&>span]:flex-col [&>span]:gap-2.5 [&>span]:text-xs [&>span]:text-[#94a187] max-md:[&>span]:gap-[9px] [&_strong]:text-[1.2rem] [&_strong]:text-[#5e7d51] max-md:[&_strong]:text-[1.05rem]">
           <span>
             我的應分攤 <strong>{money(mine.share)}</strong>
           </span>
