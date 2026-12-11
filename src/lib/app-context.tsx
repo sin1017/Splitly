@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { mockRepository, demoStorage } from '@/mocks/repository'
+import { mockRepository, demoStorage, MOCK_ENABLED } from '@/mocks/repository'
 import { AppContext, type Context } from './use-app'
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient()
   const query = useQuery({ queryKey: ['demo'], queryFn: mockRepository.load, staleTime: Infinity })
-  const [memberId, setMemberId] = useState('an')
-  const [activityId, setActivityId] = useState('tainan')
+  const [memberId, setMemberId] = useState(MOCK_ENABLED ? 'an' : 'local-user')
+  const [activityId, setActivityId] = useState(MOCK_ENABLED ? 'tainan' : '')
   const mutation = useMutation({
     mutationFn: mockRepository.update,
     onSuccess: (data) => client.setQueryData(['demo'], data),
@@ -23,7 +23,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   if (query.isError || !query.data)
     return (
       <div className="app-loading">
-        <h1>暫時無法載入示範資料</h1>
+        <h1>暫時無法載入帳本</h1>
         <button onClick={() => void query.refetch()}>重新載入</button>
       </div>
     )
@@ -40,17 +40,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reset = async () => {
     const data = await mockRepository.reset()
     client.setQueryData(['demo'], data)
-    setActivityId('tainan')
-    setMemberId('an')
-    toast.success('已還原示範資料')
+    setActivityId(data.activities[0]?.id || '')
+    setMemberId(data.members[0]?.id || 'local-user')
+    toast.success(MOCK_ENABLED ? '已還原示範資料' : '已清空帳本')
   }
   return (
     <AppContext.Provider
       value={{
         data: query.data,
-        memberId,
+        memberId: query.data.members.some((m) => m.id === memberId)
+          ? memberId
+          : query.data.members[0]?.id || 'local-user',
         setMemberId,
-        activityId,
+        activityId: query.data.activities.some((a) => a.id === activityId)
+          ? activityId
+          : query.data.activities[0]?.id || '',
         setActivityId,
         update,
         pending: mutation.isPending,

@@ -1,1 +1,3 @@
-/* /index.html 200
+# Legacy Pages fallback disabled: Workers rejects this rule as an infinite loop.
+# SPA routing is configured in wrangler.jsonc instead.
+# /* /index.html 200

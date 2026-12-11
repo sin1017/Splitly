@@ -84,4 +84,30 @@ describe('frontend preview routes', () => {
     expect(bill.shares.reduce((sum, p) => sum + p.amount, 0)).toBe(bill.total)
     client.clear()
   })
+  it('lets an empty local ledger create its first activity without a missing-activity error', async () => {
+    vi.stubEnv('MODE', 'production')
+    try {
+      await mockRepository.reset()
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      render(
+        <QueryClientProvider client={client}>
+          <AppProvider>
+            <RouterProvider router={router} />
+          </AppProvider>
+        </QueryClientProvider>,
+      )
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: '建立第一個活動' }))
+      await user.type(await screen.findByLabelText('活動名稱'), '我的第一趟旅行')
+      await user.click(screen.getByRole('button', { name: '建立活動' }))
+      expect(await screen.findByRole('heading', { name: '一起出發，帳目都清楚。' })).toBeInTheDocument()
+      const data = await mockRepository.load()
+      expect(data.activities.map((a) => a.name)).toEqual(['我的第一趟旅行'])
+      expect(data.expenses).toEqual([])
+      expect(screen.queryByText('頁面暫時出了點狀況')).not.toBeInTheDocument()
+      client.clear()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })

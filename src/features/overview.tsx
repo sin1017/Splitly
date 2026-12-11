@@ -232,9 +232,9 @@ export function OverviewPage() {
           <div className="gentle-note">
             <span>✳</span>
             <p>
-              小明與小宇只參加晚餐，
+              各筆費用獨立選擇分攤成員，
               <br />
-              住宿和交通就不用算他們囉。
+              只參加用餐的人不會自動分攤住宿與交通。
             </p>
           </div>
         </section>

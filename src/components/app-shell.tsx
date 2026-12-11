@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Avatar, Choice, Empty, Info, Modal } from './shared'
+import { MOCK_ENABLED } from '@/mocks/repository'
 import { useApp } from '@/lib/use-app'
 import { CollectionSettings } from '@/features/settlement'
 import { ActivityForm } from '@/features/forms'
@@ -48,11 +49,27 @@ export function AppShell() {
   const pending = data.payments.filter(
     (p) => p.activityId === activityId && p.toId === memberId && p.status === 'reported',
   ).length
-  const allowed = activity.memberIds.includes(memberId) || location.pathname === '/activities'
+  const allowed = !!activity?.memberIds.includes(memberId) || location.pathname === '/activities'
   const [inviteScope, setInviteScope] = useState('activity')
   const [joinPreview, setJoinPreview] = useState(false)
   const [nickname, setNickname] = useState('')
-  const inviteLink = `${window.location.origin}/overview?demo-invite=${activity.id}&scope=${encodeURIComponent(inviteScope)}`
+  const inviteLink = `${window.location.origin}/overview?demo-invite=${activity?.id || ''}&scope=${encodeURIComponent(inviteScope)}`
+  if (!activity)
+    return (
+      <main className="main-content" id="main-content">
+        <section className="surface">
+          <h1>尚未建立活動</h1>
+          <p>建立旅行或聚餐，開始記錄你的支出。資料會儲存在目前瀏覽器。</p>
+          <Button onClick={() => setCreate(true)}>建立第一個活動</Button>
+        </section>
+        {create && (
+          <ActivityForm
+            onClose={() => setCreate(false)}
+            onCreated={() => void navigate({ to: '/overview' })}
+          />
+        )}
+      </main>
+    )
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -123,7 +140,7 @@ export function AppShell() {
             <Avatar member={member} />
             <div>
               <strong>{member.name}</strong>
-              <span>示範參與者</span>
+              <span>{MOCK_ENABLED ? '示範參與者' : '本機使用者'}</span>
             </div>
             <Check />
           </div>
@@ -146,34 +163,38 @@ export function AppShell() {
             </button>
           </div>
           <div className="topbar-actions">
-            <div className="identity-switch">
-              <Choice
-                label="示範身分"
-                value={memberId}
-                onChange={(id) => setMemberId(id)}
-                options={data.members.map((m) => ({
-                  value: m.id,
-                  label: m.name + (m.id === activity.hostId ? ' · 主揪' : ''),
-                  hint: m.tagline,
-                }))}
-              />
-            </div>
+            {MOCK_ENABLED && (
+              <div className="identity-switch">
+                <Choice
+                  label="示範身分"
+                  value={memberId}
+                  onChange={(id) => setMemberId(id)}
+                  options={data.members.map((m) => ({
+                    value: m.id,
+                    label: m.name + (m.id === activity.hostId ? ' · 主揪' : ''),
+                    hint: m.tagline,
+                  }))}
+                />
+              </div>
+            )}
             <Button variant="outline" className="invite-button" onClick={() => setInvite(true)}>
               <Link2 />
               <span>邀請朋友</span>
             </Button>
           </div>
         </header>
-        <div className="demo-bar">
-          <span>
-            <FlaskConical />
-            示範模式<span className="demo-bar-description">・資料僅存在本機瀏覽器，不會產生真實付款</span>
-          </span>
-          <button onClick={() => setResetOpen(true)}>
-            <RotateCcw />
-            重設示範
-          </button>
-        </div>
+        {MOCK_ENABLED && (
+          <div className="demo-bar">
+            <span>
+              <FlaskConical />
+              示範模式<span className="demo-bar-description">・資料僅存在本機瀏覽器，不會產生真實付款</span>
+            </span>
+            <button onClick={() => setResetOpen(true)}>
+              <RotateCcw />
+              重設示範
+            </button>
+          </div>
+        )}
         <main id="main-content" className="main-content">
           {allowed ? (
             <Outlet />

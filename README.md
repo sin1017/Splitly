@@ -22,16 +22,17 @@ pnpm build
 
 ## UI review
 
-- Start at `/overview`. Use **示範身分** to switch between the host, restaurant creators, ordinary members, and dinner-only participants.
-- **我的活動** contains a trip, a dinner, and a fully settled historical trip. New activities start empty; historical display is limited to ten ended activities.
+預設已停用 mock 範例資料。首次開啟顯示空白帳本，可建立第一個活動；資料存於 `splitly-local-v1`。舊 `splitly-react-demo-v1` 資料保留但不讀取，避免把示範紀錄帶進新帳本。`src/mocks/seed.ts` 只供測試，不載入正式建置。
+
+- Start at `/overview` and create the first activity. Demo identity switching and reset controls are hidden outside tests.
+- **我的活動** starts empty. New activities have no preset expenses; historical display is limited to ten ended activities.
 - **新增項目** separates restaurant pre-ordering from expenses that have already occurred.
-- **一起點餐** contains frozen first-round orders, an open second round, sharing, drink preferences, cancelled items, and audit history. Prices are snapshotted on each order.
+- **一起點餐** supports ordering rounds, sharing, drink preferences, cancelled items, and audit history. Prices are snapshotted on each order.
 - **費用明細** supports activity / personal views, dates, search, expense entry, multiple payers, equal / weighted / custom allocation, and exact cent rounding.
 - **結算收款** supports partial payments, optional last-five digits, receiver-only confirmation, cash / bank / LINE Pay settings, and a deterministic settlement suggestion.
 - Restaurant bills can be confirmed while ordering is locked. Billing upserts the linked expense rather than adding duplicates; confirmed repayments remain in the ledger.
-- **重設示範** restores all fixtures after confirmation.
 
-The data is stored under `splitly-react-demo-v1` in this browser's local storage. This is a mock repository, not production authentication, cross-device synchronization, or an actual money transfer. Use only fictitious account numbers. A failed local save is surfaced rather than claiming cloud persistence. Storage clearing removes the demo state.
+The data is stored under `splitly-local-v1` in this browser's local storage. This is a mock repository, not production authentication, cross-device synchronization, or an actual money transfer. Use only fictitious account numbers. A failed local save is surfaced rather than claiming cloud persistence. Storage clearing removes the demo state.
 
 ## Structure
 
@@ -51,6 +52,6 @@ The API boundary is `src/mocks/repository.ts`; TanStack Query owns loading and m
 
 ## Deployment
 
-The production output is `dist/`; no secrets are required for this mock frontend. Cloudflare Pages can use `pnpm build` and the `dist` output directory. `_redirects` provides SPA routing on compatible hosts. For Cloudflare Workers static assets, use SPA `not_found_handling` in its asset configuration. This preview is also packaged by the existing private Sites workflow in `.openai/hosting.json`.
+The production output is `dist/`; no application secrets are required for this browser-local frontend. The current Cloudflare Workers deployment uses `pnpm build` followed by `npx wrangler deploy`. `wrangler.jsonc` points to `dist/` and configures `single-page-application` fallback. The legacy catch-all rule in `public/_redirects` is commented out because Workers rejects it as an infinite loop (API error 100324). This preview is also packaged by the existing private Sites workflow in `.openai/hosting.json`.
 
 The GitHub Actions workflow runs lint, typecheck, tests, and build. It is committed as configuration, not a claim that a connected GitHub workflow has already run. Cloudflare/Supabase accounts and production CD are not provisioned by this frontend change. Menu photos now support browser-local multi-image storage and original-image viewing. OCR, cloud image upload, real invitation acceptance, and LINE Pay/bank APIs are deliberately not simulated as completed integrations.
