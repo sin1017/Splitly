@@ -1,6 +1,6 @@
 # Cloudflare 建立與部署
 
-目前使用 Workers API + D1 + 私有 R2。`wrangler.jsonc` 只保留公開的設定範本；實際 Database ID 從部署環境變數取得，產生不納入 Git 的設定檔。已手動建立 D1／R2 時，跳過建立資源的步驟即可。
+目前使用 Workers API + D1 + 私有 R2。`wrangler.jsonc` 只保留公開的設定範本，不含 `database_id` 欄位或佔位符；保留 `DB` binding、資料庫名稱及 migrations 位置。實際 Database ID 從本機 `.env` 或部署環境變數取得，產生不納入 Git 的完整設定檔。已手動建立 D1／R2 時，跳過建立資源的步驟即可。
 
 ## Cloudflare Builds 的必要設定
 
@@ -16,6 +16,18 @@
 這些是**建置／部署變數**，不是 Settings → Variables and Secrets 裡的 Worker 執行階段文字變數。D1／R2 仍透過真正的資源 binding 取得，不會用文字 ID 取代 `env.DB`。不要使用 `VITE_` 前綴，以免前端打包時曝光。
 
 Build command 保持 `pnpm run build`，Deploy command 使用 `pnpm run deploy`。部署腳本會讀取變數、套用 migrations，再部署生成的 `wrangler.deploy.json`。缺少 ID 時會中止，不會自動建立新的資料庫。
+
+**不可直接使用 `npx wrangler deploy` 作為本專案的 Deploy command。** Wrangler 不會把 `.env` 的 `SPLITLY_D1_DATABASE_ID` 自動填進 JSON 設定的 `database_id`。`pnpm run deploy` 才會先讀取設定、驗證實際 ID，並讓 migrations 與發布使用同一份 `wrangler.deploy.json`。直接部署來源範本會繞過這些步驟。
+
+`.env` 已被 Git 忽略，Cloudflare 從 Git 拉下來的專案沒有你電腦裡的 `.env`。線上即使已設定 Worker runtime 變數，仍需確認 ID 設定在 **Build variables and secrets**；產生部署設定時使用的是建置／部署環境。
+
+本機可先執行下列預檢，不會發布 Worker 或執行遠端 migration：
+
+```sh
+pnpm run deploy:check
+```
+
+預檢使用實際 `.env`／環境變數產生的設定執行 `wrangler deploy --dry-run`。它只能驗證本機設定與打包，不代表已驗證線上 Build 命令、帳號權限或資源是否存在。
 
 本機使用忽略的 `.env`。資源識別資訊與本機 OpenAI 設定統一放在此檔；既有本機 D1 的識別資訊保留。新環境可複製 `.env.example` 為 `.env` 後填寫；實際值不要寫回 Git 追蹤的範本。生成的 `wrangler.local.json`、`wrangler.deploy.json` 與 `wrangler.test.json` 都已忽略，並以僅擁有者可讀寫的權限建立。
 

@@ -57,3 +57,74 @@ test('test bundling never uses a private or environment database ID', () =>
     )
     assert.equal(config.d1_databases[0].database_id, '00000000-0000-0000-0000-000000000000')
   }))
+
+test('tracked template omits the database ID and deploy config injects the actual .env value', () =>
+  fixture(async (root) => {
+    const template = JSON.parse(
+      (await readFile(join(root, 'wrangler.jsonc'), 'utf8')).replace(/,\s*([}\]])/g, '$1'),
+    )
+    assert.equal(Object.hasOwn(template.d1_databases[0], 'database_id'), false)
+    await writeFile(join(root, '.env'), `SPLITLY_D1_DATABASE_ID=${example}\n`)
+    const config = JSON.parse(
+      await readFile(await generateCloudflareConfig('deploy', { root, env: {} }), 'utf8'),
+    )
+    assert.equal(config.d1_databases[0].database_id, example)
+  }))
+
+test('deployment uses the generated .env config for both migration and publication', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    await writeFile(join(root, '.env'), `SPLITLY_D1_DATABASE_ID=${example}\n`)
+    const calls = []
+    await runCloudflareCommand('deploy', {
+      root,
+      env: {},
+      run: async (args) => {
+        calls.push(args)
+      },
+    })
+    assert.equal(calls.length, 2)
+    assert.deepEqual(calls[0].slice(0, 5), ['d1', 'migrations', 'apply', 'DB', '--remote'])
+    assert.equal(calls[1][0], 'deploy')
+    for (const args of calls)
+      assert.equal(args[args.indexOf('--config') + 1], join(root, 'wrangler.deploy.json'))
+  }))
+
+test('deployment preflight uses the real .env ID without remote migration or publication', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    await writeFile(join(root, '.env'), `SPLITLY_D1_DATABASE_ID=${example}\n`)
+    const calls = []
+    await runCloudflareCommand('deploy-check', {
+      root,
+      env: {},
+      run: async (args) => {
+        calls.push(args)
+      },
+    })
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0][0], 'deploy')
+    assert.equal(calls[0].includes('--dry-run'), true)
+    assert.equal(calls[0].includes('--remote'), false)
+    assert.equal(calls[0][calls[0].indexOf('--config') + 1], join(root, 'wrangler.deploy.json'))
+  }))
+
+test('deployment never runs Wrangler when .env has no real database ID', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    for (const contents of ['', 'SPLITLY_D1_DATABASE_ID=00000000-0000-0000-0000-000000000000\n']) {
+      await writeFile(join(root, '.env'), contents)
+      const calls = []
+      await assert.rejects(
+        runCloudflareCommand('deploy', {
+          root,
+          env: {},
+          run: async (args) => {
+            calls.push(args)
+          },
+        }),
+        /SPLITLY_D1_DATABASE_ID/,
+      )
+      assert.equal(calls.length, 0)
+    }
+  }))

@@ -65,7 +65,7 @@ The production data boundary is `src/lib/api/cloud-repository.ts`; TanStack Quer
 
 ## Deployment
 
-完整建立、本機測試、部署與舊資料匯入步驟見 [docs/cloudflare-setup.md](docs/cloudflare-setup.md)。正式建置為 `dist/`；Worker 入口是 `server/index.ts`。`/api/*` 先經 Worker，其餘路由由 static assets 提供 SPA fallback。執行 `pnpm build` 後，再由使用者執行 `pnpm run deploy`，先套用 D1 migrations 再發布；不需要在前端放置 Cloudflare API Token。
+完整建立、本機測試、部署與舊資料匯入步驟見 [docs/cloudflare-setup.md](docs/cloudflare-setup.md)。正式建置為 `dist/`；Worker 入口是 `server/index.ts`。`/api/*` 先經 Worker，其餘路由由 static assets 提供 SPA fallback。執行 `pnpm build` 後，再由使用者執行 `pnpm run deploy`，從 `.env`／Build 變數產生完整設定、先套用 D1 migrations 再發布；不需要在前端放置 Cloudflare API Token。
 
 ## Styling
 
@@ -78,3 +78,5 @@ The production data boundary is `src/lib/api/cloud-repository.ts`; TanStack Quer
 - shadcn 按鈕沿用元件 variants；實心刪除按鈕共用 `variant="danger"`，選人按鈕共用 `MemberPickerAction`，避免與元件預設 utilities 互相覆蓋。
 
 資安檢查與已知限制：[docs/security-review.md](docs/security-review.md)。
+
+部署前可執行 `pnpm run deploy:check` 驗證實際設定與打包，不會執行遠端 migration 或發布。Cloudflare 的 Deploy command 同樣必須使用 `pnpm run deploy`；直接 `npx wrangler deploy` 不會執行本專案的 `.env` 設定產生流程。

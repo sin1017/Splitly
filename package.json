@@ -21,7 +21,8 @@
     "db:migrate:remote": "node scripts/cloudflare-command.mjs migrate-remote",
     "deploy": "node scripts/cloudflare-command.mjs deploy",
     "test:cloud": "node scripts/cloudflare-command.mjs bundle-test && node --test server/cloud.integration.mjs",
-    "dev:web": "node scripts/prepare-wireframe.mjs && node scripts/prepare-ocr.mjs && vite --host 127.0.0.1"
+    "dev:web": "node scripts/prepare-wireframe.mjs && node scripts/prepare-ocr.mjs && vite --host 127.0.0.1",
+    "deploy:check": "node scripts/cloudflare-command.mjs deploy-check"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
