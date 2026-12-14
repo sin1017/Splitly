@@ -105,7 +105,9 @@ it('carries a newly created restaurant bill into expenses, overview, and settlem
   await user.type(corrected, '120')
   await user.type(screen.getByLabelText('異動原因（必填）'), '餐廳更正帳單')
   await user.click(screen.getByRole('button', { name: '更新正式帳單' }))
-  expect(await screen.findByText('正式入帳：NT$ 120')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('heading', { name: '核對餐廳帳單' })).not.toBeInTheDocument())
+  await act(() => router.navigate({ to: '/expenses' }))
+  expect((await screen.findAllByText('NT$ 120')).length).toBeGreaterThan(0)
   const updated = await mockRepository.load()
   expect(updated.expenses).toHaveLength(1)
   expect(updated.expenseAudit?.[0]).toMatchObject({

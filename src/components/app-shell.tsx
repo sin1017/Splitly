@@ -1,3 +1,5 @@
+import { CLOUD_ENABLED } from '@/lib/repository'
+import { InviteForm } from '@/features/cloud/ui/invite-form'
 import { useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import {
@@ -207,6 +209,11 @@ export function AppShell() {
             <Button
               variant="outline"
               className="text-[0.8125rem]! text-[#536c5d] min-h-[35px]! px-3! max-md:min-h-9.5! max-[1001px]:px-[9px]! max-md:min-w-9.5 max-md:py-[9px]! [&_svg]:size-[15px] max-md:[&>span]:hidden max-md:[&>svg]:size-[17px]"
+              disabled={
+                CLOUD_ENABLED &&
+                activity.hostId !== memberId &&
+                !data.restaurants.some((r) => r.activityId === activity.id && r.creatorId === memberId)
+              }
               onClick={() => setInvite(true)}
             >
               <Link2 />
@@ -309,62 +316,66 @@ export function AppShell() {
         </div>
       </Modal>
       <Modal open={invite} onOpenChange={setInvite} title="把好朋友也邀進來。" description={activity.name}>
-        <div className="form-stack">
-          <div className="bg-[#edf5ee] flex justify-center items-center gap-[25px] rounded-[12px] p-7.5 text-[#72a085] [&_svg:first-child]:size-12.5">
-            <Users />
-            <Link2 />
-          </div>
-          <Info tone="neutral">
-            這是邀請畫面的示範。尚未連接後端，因此連結不會同步活動或建立真實訪客身分。
-          </Info>
-          <Choice
-            label="邀請範圍"
-            value={inviteScope}
-            onChange={setInviteScope}
-            options={[
-              { value: 'activity', label: '整個活動' },
-              ...data.restaurants
-                .filter((r) => r.activityId === activityId)
-                .map((r) => ({ value: r.id, label: `僅 ${r.name}・${r.title}` })),
-            ]}
-          />
-          <Button variant="outline" onClick={() => setJoinPreview(!joinPreview)}>
-            預覽加入畫面
-          </Button>
-          {joinPreview && (
-            <div className="form-stack">
-              <p>
-                你受邀參加：
-                {inviteScope === 'activity'
-                  ? activity.name
-                  : data.restaurants.find((r) => r.id === inviteScope)?.name}
-              </p>
-              <label htmlFor="invite-nickname">你的暱稱</label>
-              <Input id="invite-nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} />
-              <Info>只分攤參與的餐點與指定費用，加入不會自動分攤舊支出。</Info>
-              <Button
-                disabled={!nickname.trim()}
-                onClick={() => toast.success('已預覽加入流程；尚未建立真實訪客')}
-              >
-                預覽加入
-              </Button>
+        {CLOUD_ENABLED ? (
+          <InviteForm />
+        ) : (
+          <div className="form-stack">
+            <div className="bg-[#edf5ee] flex justify-center items-center gap-[25px] rounded-[12px] p-7.5 text-[#72a085] [&_svg:first-child]:size-12.5">
+              <Users />
+              <Link2 />
             </div>
-          )}
-          <div className="p-[15px] bg-[#f5f7f5] border border-dashed border-t-[#d2e1d5] border-r-[#d2e1d5] border-b-[#d2e1d5] border-l-[#d2e1d5] rounded-[8px] wrap-anywhere text-sm text-[#7b8f80]">
-            {inviteLink}
+            <Info tone="neutral">
+              這是邀請畫面的示範。尚未連接後端，因此連結不會同步活動或建立真實訪客身分。
+            </Info>
+            <Choice
+              label="邀請範圍"
+              value={inviteScope}
+              onChange={setInviteScope}
+              options={[
+                { value: 'activity', label: '整個活動' },
+                ...data.restaurants
+                  .filter((r) => r.activityId === activityId)
+                  .map((r) => ({ value: r.id, label: `僅 ${r.name}・${r.title}` })),
+              ]}
+            />
+            <Button variant="outline" onClick={() => setJoinPreview(!joinPreview)}>
+              預覽加入畫面
+            </Button>
+            {joinPreview && (
+              <div className="form-stack">
+                <p>
+                  你受邀參加：
+                  {inviteScope === 'activity'
+                    ? activity.name
+                    : data.restaurants.find((r) => r.id === inviteScope)?.name}
+                </p>
+                <label htmlFor="invite-nickname">你的暱稱</label>
+                <Input id="invite-nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} />
+                <Info>只分攤參與的餐點與指定費用，加入不會自動分攤舊支出。</Info>
+                <Button
+                  disabled={!nickname.trim()}
+                  onClick={() => toast.success('已預覽加入流程；尚未建立真實訪客')}
+                >
+                  預覽加入
+                </Button>
+              </div>
+            )}
+            <div className="p-[15px] bg-[#f5f7f5] border border-dashed border-t-[#d2e1d5] border-r-[#d2e1d5] border-b-[#d2e1d5] border-l-[#d2e1d5] rounded-[8px] wrap-anywhere text-sm text-[#7b8f80]">
+              {inviteLink}
+            </div>
+            <Button
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(inviteLink)
+                  .then(() => toast.success('已複製示範邀請連結'))
+                  .catch(() => toast.error('無法自動複製，請手動選取連結'))
+              }
+            >
+              <Copy />
+              複製示範邀請連結
+            </Button>
           </div>
-          <Button
-            onClick={() =>
-              void navigator.clipboard
-                .writeText(inviteLink)
-                .then(() => toast.success('已複製示範邀請連結'))
-                .catch(() => toast.error('無法自動複製，請手動選取連結'))
-            }
-          >
-            <Copy />
-            複製示範邀請連結
-          </Button>
-        </div>
+        )}
       </Modal>
       <Modal
         open={resetOpen}

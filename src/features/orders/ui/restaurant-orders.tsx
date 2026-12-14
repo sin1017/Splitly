@@ -1,15 +1,15 @@
+import { MenuPhotos } from './menu-photos'
+import { MenuImportForm } from './menu-import-form'
 import { Empty, Info, Modal } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useRestaurantOrders } from '@/features/orders/model/use-restaurant-orders'
 import { BillingForm } from '@/features/orders/ui/billing-form'
 import { MenuForm } from '@/features/orders/ui/menu-form'
 import { OrderForm } from '@/features/orders/ui/order-form'
 import { RestaurantForm } from '@/features/orders/ui/restaurant-form'
-import { canManage, money, type Restaurant } from '@/lib/domain'
-import { Check, Image, LockKeyhole, ShoppingBag, Utensils } from 'lucide-react'
-import { toast } from 'sonner'
+import { money, type Restaurant } from '@/lib/domain'
+import { Check, LockKeyhole, ShoppingBag, Utensils } from 'lucide-react'
 import { OrderHistory } from './order-history'
 import { OrderRow } from './order-row'
 import { OrderSummary } from './order-summary'
@@ -19,7 +19,6 @@ import { RestaurantMenu } from './restaurant-menu'
 export function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) {
   const {
     memberId,
-    update,
     pending,
     view,
     setView,
@@ -176,101 +175,11 @@ export function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) 
         open={menuView}
         onOpenChange={setMenuView}
         title={r.name + '・原始菜單'}
-        description="保留原始菜單供大家對照；照片不會自動生成餐點。"
+        description="保留原始菜單供大家對照；辨識後的品項需核對確認，這裡保留原始照片供參與者對照。"
       >
-        {(r.menuPhotos || []).map((photo, index) => (
-          <figure key={index}>
-            <figcaption>{photo.name}</figcaption>
-            <img className="media-preview" src={photo.url} alt={`${r.name}原始菜單第 ${index + 1} 張`} />
-            <a href={photo.url} target="_blank" rel="noopener noreferrer">
-              開啟原圖
-            </a>
-          </figure>
-        ))}
-        {r.menuUrl ? (
-          <img className="media-preview" src={r.menuUrl} alt={r.name + '示範原始菜單'} />
-        ) : (
-          !r.menuPhotos?.length && (
-            <Empty icon={Image} title="還沒有菜單照片" description="建立者可以匯入原始菜單，讓大家對照。" />
-          )
-        )}
+        <MenuPhotos restaurant={r} />
       </Modal>
-      <Modal
-        open={importing}
-        onOpenChange={setImporting}
-        title="匯入菜單"
-        description="前端預覽階段，先保留照片檢視與手動編輯流程。"
-      >
-        <Info tone="neutral">
-          <Image className="size-5 shrink-0" />
-          <span>
-            可選擇多張菜單照片，保存在此瀏覽器。OCR
-            尚未串接，請手動新增並核對品項與價格。為避免超出本機儲存容量，每張上限 500 KB、每間最多 4 張。
-          </span>
-        </Info>
-        <div className="form-field">
-          <label htmlFor="menu-photos">上傳原始菜單照片</label>
-          <Input
-            id="menu-photos"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            multiple
-            onChange={async (e) => {
-              const files = Array.from(e.target.files || [])
-              if (!files.length) return
-              if (
-                files.length + (r.menuPhotos?.length || 0) > 4 ||
-                files.some(
-                  (f) => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 500 * 1024,
-                )
-              ) {
-                toast.error('請選擇 JPG、PNG 或 WebP，每張上限 500 KB、每間最多 4 張。')
-                e.target.value = ''
-                return
-              }
-              try {
-                const photos = await Promise.all(
-                  files.map(
-                    (file) =>
-                      new Promise<{ name: string; url: string }>((resolve, reject) => {
-                        const reader = new FileReader()
-                        reader.onload = () => resolve({ name: file.name, url: String(reader.result) })
-                        reader.onerror = () => reject(new Error('照片讀取失敗'))
-                        reader.readAsDataURL(file)
-                      }),
-                  ),
-                )
-                await update((current) => {
-                  const latest = current.restaurants.find((x) => x.id === r.id)!
-                  if (!canManage(current, latest, memberId)) throw new Error('沒有菜單管理權限')
-                  if ((latest.menuPhotos?.length || 0) + photos.length > 4)
-                    throw new Error('每間最多 4 張照片')
-                  return {
-                    ...current,
-                    restaurants: current.restaurants.map((x) =>
-                      x.id === r.id ? { ...x, menuPhotos: [...(x.menuPhotos || []), ...photos] } : x,
-                    ),
-                  }
-                }, '已儲存菜單照片；請接著新增品項')
-                setImporting(false)
-                setMenuView(true)
-              } catch {
-                toast.error('無法儲存照片，請縮小圖片後再試。')
-              }
-            }}
-          />
-        </div>
-        <div className="form-actions">
-          <Button
-            onClick={() => {
-              setImporting(false)
-              setMenuEdit('new')
-            }}
-          >
-            手動新增品項
-          </Button>
-        </div>
-      </Modal>
+      {importing && <MenuImportForm restaurant={r} onClose={() => setImporting(false)} />}
       <Modal
         open={lock}
         onOpenChange={setLock}

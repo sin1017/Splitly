@@ -41,15 +41,10 @@ describe('frontend preview routes', () => {
     const user = userEvent.setup()
     await act(() => router.navigate({ to: '/orders', search: { restaurant: 'noodle' } }))
     await user.click(await screen.findByRole('button', { name: '匯入菜單' }))
-    await user.upload(
-      screen.getByLabelText('上傳原始菜單照片'),
-      new File(['mock image'], 'menu-test.png', { type: 'image/png' }),
-    )
-    expect(await screen.findByText('menu-test.png')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '照片辨識匯入菜單' })).toBeInTheDocument()
+    expect(screen.getByLabelText('選擇菜單照片（最多 4 張）')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '關閉視窗' }))
-    expect((await mockRepository.load()).restaurants[0].menuPhotos?.[0].url).toMatch(
-      /^data:image\/png;base64,/,
-    )
+    expect((await mockRepository.load()).restaurants[0].menuPhotos).toBeUndefined()
     await user.click(screen.getByRole('button', { name: '鎖定點餐' }))
     await user.click(screen.getByRole('button', { name: '確認鎖定' }))
     await waitFor(() => expect(screen.getByRole('button', { name: '核算入帳' })).toBeEnabled())

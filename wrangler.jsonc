@@ -3,6 +3,49 @@
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "main": "server/index.ts",
+  "vars": {
+    "OPENAI_MENU_MODEL": "gpt-6.2-sol",
+    "MENU_AI_FREE_ONLY_CONFIRMED": "true",
+    "MENU_AI_DAILY_LIMIT": "20",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "splitly-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MENU_PHOTOS",
+      "bucket_name": "splitly-menu-photos",
+    },
+  ],
+  "triggers": {
+    "crons": ["0 3 * * *"],
+  },
+  "ratelimits": [
+    {
+      "name": "SESSION_LIMITER",
+      "namespace_id": "781901",
+      "simple": {
+        "limit": 60,
+        "period": 60,
+      },
+    },
+    {
+      "name": "API_WRITE_LIMITER",
+      "namespace_id": "781902",
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
+    },
+  ],
 }

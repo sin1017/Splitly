@@ -1,3 +1,4 @@
+import { menuCategories } from '../model/menu-categories'
 import { Choice, Modal, SubmitButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -38,6 +39,7 @@ export function MenuForm({
           name: name.trim(),
           price: amount,
           category,
+          recognizedCategory: !!item?.recognizedCategory && category !== '其他',
           description: description.trim(),
           drink: category === '飲料',
           available,
@@ -98,7 +100,7 @@ export function MenuForm({
             label="分類"
             value={category}
             onChange={setCategory}
-            options={['套餐', '主食', '飲料', '湯', '炸物', '甜點', '小菜', '其他'].map((value) => ({
+            options={[...new Set([...menuCategories, category])].map((value) => ({
               value,
               label: value,
             }))}

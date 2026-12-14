@@ -10,3 +10,13 @@ test-results/
 .DS_Store
 
 /public/wireframe/
+
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+/public/ocr/
+
+/wrangler.local.json
+/wrangler.deploy.json
+/wrangler.test.json

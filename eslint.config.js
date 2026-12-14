@@ -5,7 +5,7 @@ import refresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'public/**', 'node_modules/**', 'coverage/**', 'wireframe/**'] },
+  { ignores: ['dist/**', '.wrangler/**', 'public/**', 'node_modules/**', 'coverage/**', 'wireframe/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -19,6 +19,8 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+  { files: ['server/**/*.ts'], languageOptions: { globals: globals.worker } },
   { files: ['src/components/ui/*.tsx'], rules: { 'react-refresh/only-export-components': 'off' } },
+  { files: ['server/**/*.mjs', 'scripts/*.mjs'], languageOptions: { globals: globals.node } },
   { files: ['vite.config.ts', 'eslint.config.js'], languageOptions: { globals: globals.node } },
 )

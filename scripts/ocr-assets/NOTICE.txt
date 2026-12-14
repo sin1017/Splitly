@@ -1,0 +1,12 @@
+PP-OCRv5 mobile detection / recognition models
+Developed by PaddlePaddle / PaddleOCR (Apache License 2.0).
+ONNX conversion distributed by RapidAI / RapidOCR.
+Source: https://github.com/PaddlePaddle/PaddleOCR
+Model source: https://www.modelscope.cn/models/RapidAI/RapidOCR/tree/v3.10.0/onnx/PP-OCRv5
+Model checksums are pinned in scripts/prepare-ocr.mjs.
+ppocrv5-characters.txt is the unmodified `character` metadata from the
+recognition model with SHA256 5825fc7ebf84ae7a412be049820b4d86d77620f204a041697b0494669b1742c5.
+It excludes the CTC blank and trailing space token (added by the decoder).
+License: https://www.apache.org/licenses/LICENSE-2.0
+ONNX Runtime: MIT; OpenCV: Apache-2.0; OpenCC: MIT / Apache-2.0
+See the installed packages' license files for their full terms.

@@ -1,4 +1,4 @@
-# Splitly frontend preview
+# Splitly
 
 React / TypeScript / Vite frontend with generated shadcn/ui Base UI components, Tailwind CSS, TanStack Router / Query, React Hook Form, and Zod.
 
@@ -8,6 +8,8 @@ React 專案位於 Splitly 根目錄；請在此目錄執行下列指令。
 
 ```sh
 pnpm install
+pnpm build
+pnpm db:migrate:local
 pnpm dev
 ```
 
@@ -20,19 +22,19 @@ pnpm test
 pnpm build
 ```
 
-## UI review
+## Cloudflare storage
 
-預設已停用 mock 範例資料。首次開啟顯示空白帳本，可建立第一個活動；資料存於 `splitly-local-v1`。舊 `splitly-react-demo-v1` 資料保留但不讀取，避免把示範紀錄帶進新帳本。`src/mocks/seed.ts` 只供測試，不載入正式建置。
+正式執行使用 Cloudflare Workers API、D1 資料庫與私有 R2 菜單照片。訪客透過 HttpOnly Cookie 識別；權限、金額與修改紀錄由伺服器驗證。每個活動使用 revision 防止同時寫入互相覆蓋，前端每 15 秒同步。當前需要網路連線，不提供離線寫入。
 
-- Start at `/overview` and create the first activity. Demo identity switching and reset controls are hidden outside tests.
-- **我的活動** starts empty. New activities have no preset expenses; historical display is limited to ten ended activities. Hosts can edit activity names, dates, purpose, location, member lists, and status from the activity list or overview, or delete an activity after confirmation. Activity deletion also removes its restaurant/order/expense/payment/audit records; other activities and personal collection settings are retained. Existing record dates must remain inside the activity period, and members with related order or financial records cannot be removed until those records are handled. New members never inherit old shares.
-- **新增項目** separates restaurant pre-ordering from expenses that have already occurred.
-- **一起點餐** supports ordering rounds, sharing, drink preferences, cancelled items, and audit history. Prices are snapshotted on each order.
-- **費用明細** supports activity / personal views, dates, search, expense entry, multiple payers, equal / weighted / custom allocation, and exact cent rounding. Open an expense and use its settings menu: the creator or host can edit ordinary expense amounts, while only the host can delete. Restaurant amounts are read-only here and must be changed through ordering/billing by the restaurant creator or host. Both require a reason and preserve actor/time plus full before/after snapshots in activity-level expense history. Amount changes retain allocation proportions and confirmed repayments; restaurant rebilling preserves the original expense creator and uses restaurant-creator/host permissions.
-- **結算收款** supports partial payments, optional last-five digits, receiver-only confirmation, cash / bank / LINE Pay settings, and a deterministic settlement suggestion.
-- Restaurant bills can be confirmed while ordering is locked. Billing upserts the linked expense rather than adding duplicates; confirmed repayments remain in the ledger.
+首次部署需依 [Cloudflare 建立與部署](docs/cloudflare-setup.md) 完成資源綁定。已手動建立 D1／R2 時不需重複建立，只需在 Cloudflare Builds 環境變數設定 `SPLITLY_D1_DATABASE_ID`，有自訂名稱時再設定資料庫／bucket 名稱。實際 ID 不存入 Git；本機使用忽略的 `.env`。
 
-The data is stored under `splitly-local-v1` in this browser's local storage. This is a mock repository, not production authentication, cross-device synchronization, or an actual money transfer. Use only fictitious account numbers. A failed local save is surfaced rather than claiming cloud persistence. Storage clearing removes the demo state.
+首次開啟會建立空白雲端帳本，不另設個人資料設定頁。收款方式沿用原本的管理介面；訪客加入活動時填寫暱稱。若此瀏覽器有舊 `splitly-local-v1` 帳本且雲端尚無活動，畫面會提示手動匯入，原始本機資料保留。
+
+餐廳「匯入菜單」支援拍照／選取照片 → AI 優先辨識 → 菜名、價格、分類、說明確認 → 批次加入點餐選項。啟用 OpenAI API 免費抵用額度後，照片由 Worker 送往 OpenAI；未設定、額度耗盡、限流或失敗時，自動改用瀏覽器 PP-OCRv5 mobile。本機備援不需 AI 金鑰。結果保留照片及逐張辨識方式，可集中查看待確認項目；有辨識分類的點餐菜單顯示分類 tab，無辨識分類則維持列表。原圖壓縮後存入 R2，支援放大與管理者刪除。設定與免費帳務條件見 [AI 辨識設定](docs/menu-ai-setup.md)，操作見 [菜單辨識](docs/menu-recognition.md)。
+
+邀請朋友可選整個活動或指定餐廳；主揪能邀請認領既有成員的紀錄。每條連結有效七天、限一人使用，不會自動將新成員加入過去支出的分攤。
+
+`src/mocks/` 的本機 repository 與種子資料只供測試；一般執行不會退回本機儲存。CI 執行前後端型別檢查、前端測試及 Miniflare D1/R2 整合測試，不部署。
 
 ## Structure
 
@@ -48,20 +50,22 @@ src/features/*/index.ts public exports for each feature
 src/features/shared/ components used by multiple pages
 src/features/*/__tests__/ feature regression tests
 src/lib/             money / permissions / ledger rules and app context
-src/mocks/           deterministic fixtures and replaceable async repository
+src/mocks/           test fixtures and local test repository
+src/shared/          shared Zod contracts
+src/lib/api/         Cloudflare API client and repository
+server/              Workers API, session, permissions, D1 and R2 storage
+migrations/          versioned D1 schema migrations
 ```
 
 頁面入口使用 `<page-name>-page.tsx`；頁面組件放在同層 `ui/`，由 `ui/index.ts` 統一匯出。跨頁使用的公開功能由該功能的 `index.ts` 匯出；同一功能內的子組件直接引用相鄰檔案，避免透過自己的入口形成循環依賴。點餐操作邏輯位於 `orders/model/use-restaurant-orders.ts`，菜單、點餐列、訂餐彙總、異動紀錄與核算表單各自獨立。
 
-The API boundary is `src/mocks/repository.ts`; TanStack Query owns loading and mutation state. Replace this boundary when Supabase is introduced. Monetary values use integer cents. Permissions in this frontend are mock behavior only and require server-side enforcement in the production backend.
+The production data boundary is `src/lib/api/cloud-repository.ts`; TanStack Query owns loading and mutation state. Monetary values use integer cents. Backend authorization uses the authenticated guest session; the browser cannot change the acting member ID.
 
 `wireframe/` preserves the original HTML wireframe. `pnpm dev` and `pnpm build` automatically copy it into ignored `public/wireframe/` for `/wireframe/` preview. Edit the canonical root `wireframe/` files only. See [parity audit](docs/wireframe-parity.md). `public/mock-menu.svg` is an explicitly labeled fictitious source menu; no food photographs are used. The bank list is a 2026-12-09 snapshot from the Financial Information Service Co. open dataset, https://data.gov.tw/dataset/24323 (Government Open Data License v1.0).
 
 ## Deployment
 
-The production output is `dist/`; no application secrets are required for this browser-local frontend. The current Cloudflare Workers deployment uses `pnpm build` followed by `npx wrangler deploy`. `wrangler.jsonc` points to `dist/` and configures `single-page-application` fallback. The legacy catch-all rule in `public/_redirects` is commented out because Workers rejects it as an infinite loop (API error 100324). This preview is also packaged by the existing private Sites workflow in `.openai/hosting.json`.
-
-The GitHub Actions workflow runs lint, typecheck, tests, and build. It is committed as configuration, not a claim that a connected GitHub workflow has already run. Cloudflare/Supabase accounts and production CD are not provisioned by this frontend change. Menu photos now support browser-local multi-image storage and original-image viewing. OCR, cloud image upload, real invitation acceptance, and LINE Pay/bank APIs are deliberately not simulated as completed integrations.
+完整建立、本機測試、部署與舊資料匯入步驟見 [docs/cloudflare-setup.md](docs/cloudflare-setup.md)。正式建置為 `dist/`；Worker 入口是 `server/index.ts`。`/api/*` 先經 Worker，其餘路由由 static assets 提供 SPA fallback。執行 `pnpm build` 後，再由使用者執行 `pnpm run deploy`，先套用 D1 migrations 再發布；不需要在前端放置 Cloudflare API Token。
 
 ## Styling
 
@@ -72,3 +76,5 @@ The GitHub Actions workflow runs lint, typecheck, tests, and build. It is commit
 - `summary-card`、`filter-tabs`、`feature-icon`、`detail-lines`：統計卡、篩選列、圖示容器與明細列。
 - 共用 class 可搭配頁面 utilities，例如 `className="surface mt-5"`。避免另外新增整頁的覆寫規則。
 - shadcn 按鈕沿用元件 variants；實心刪除按鈕共用 `variant="danger"`，選人按鈕共用 `MemberPickerAction`，避免與元件預設 utilities 互相覆蓋。
+
+資安檢查與已知限制：[docs/security-review.md](docs/security-review.md)。
