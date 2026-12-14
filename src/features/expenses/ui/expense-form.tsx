@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Choice, MemberPicker, Modal, SubmitButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,6 +23,7 @@ const expenseSchema = z.object({
 type ExpenseFields = z.infer<typeof expenseSchema>
 
 export function ExpenseForm({ onClose }: { onClose: () => void }) {
+  const displayMemberName = useMemberName()
   const { data, activityId, memberId, update } = useApp()
   const activity = data.activities.find((a) => a.id === activityId)!
   const [preset, setPreset] = useState('交通'),
@@ -45,7 +47,7 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
     previewBase + Math.round((previewBase * (Number.isFinite(percentage) ? percentage : 0)) / 100)
   const options = activity.memberIds.map((id) => ({
     value: id,
-    label: data.members.find((m) => m.id === id)!.name,
+    label: displayMemberName(id),
   }))
   async function submit(fields: ExpenseFields) {
     try {
@@ -230,7 +232,7 @@ export function ExpenseForm({ onClose }: { onClose: () => void }) {
             {ids.map((id) => (
               <div key={id}>
                 <label htmlFor={'split-' + id}>
-                  {data.members.find((m) => m.id === id)?.name}
+                  {displayMemberName(id)}
                   {mode === 'weights' ? '的份數' : '的金額'}
                 </label>
                 <Input

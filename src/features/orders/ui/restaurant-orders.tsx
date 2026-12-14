@@ -150,7 +150,7 @@ export function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) 
               <Check />
               送出本輪點餐
             </Button>
-            {r.locked && drafts.length > 0 && <p>草稿未列入彙總，重新開放後可再送出。</p>}
+            {r.locked && drafts.length > 0 && <p>草稿未列入大家的點餐清單，重新開放後可再送出。</p>}
           </div>
         </section>
       </div>
@@ -187,7 +187,7 @@ export function RestaurantOrders({ restaurant: r }: { restaurant: Restaurant }) 
         description="鎖定已送出的餐點，並暫停新增。"
       >
         <div className="form-stack">
-          <Info>未送出的草稿不會列入彙總。重新開放時會進入下一輪，原單不會解鎖。</Info>
+          <Info>未送出的草稿不會列入大家的點餐清單。重新開放時會進入下一輪，原單不會解鎖。</Info>
           <div className="form-actions">
             <Button variant="outline" onClick={() => setLock(false)}>
               先不要

@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Choice, Info, Modal, SubmitButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,6 +19,7 @@ import { useApp } from '@/lib/use-app'
 import { useState, type FormEvent } from 'react'
 
 export function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant; onClose: () => void }) {
+  const displayMemberName = useMemberName()
   const { data, activityId, memberId, update } = useApp(),
     existing = data.expenses.find((e) => e.restaurantId === r.id)
   const subtotal = restaurantTotal(data, r.id),
@@ -131,7 +133,7 @@ export function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant
           onChange={setPayer}
           options={data.activities
             .find((a) => a.id === activityId)!
-            .memberIds.map((value) => ({ value, label: data.members.find((m) => m.id === value)!.name }))}
+            .memberIds.map((value) => ({ value, label: displayMemberName(value) }))}
         />
         {extraPayers.map((p, index) => (
           <div className="form-stack" key={index}>
@@ -143,7 +145,7 @@ export function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant
               }
               options={data.activities
                 .find((a) => a.id === activityId)!
-                .memberIds.map((value) => ({ value, label: data.members.find((m) => m.id === value)!.name }))}
+                .memberIds.map((value) => ({ value, label: displayMemberName(value) }))}
             />
             <label htmlFor={`bill-payer-${index}`}>代付金額</label>
             <Input
@@ -201,9 +203,7 @@ export function BillingForm({ restaurant: r, onClose }: { restaurant: Restaurant
         {manualShares &&
           r.memberIds.map((id) => (
             <div className="form-field" key={id}>
-              <label htmlFor={`bill-share-${id}`}>
-                {data.members.find((m) => m.id === id)?.name} 分攤金額
-              </label>
+              <label htmlFor={`bill-share-${id}`}>{displayMemberName(id)} 分攤金額</label>
               <Input
                 id={`bill-share-${id}`}
                 inputMode="decimal"

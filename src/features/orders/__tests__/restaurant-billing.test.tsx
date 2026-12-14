@@ -91,7 +91,7 @@ it('carries a newly created restaurant bill into expenses, overview, and settlem
   expect(screen.getAllByText('NT$ 110').length).toBeGreaterThan(0)
   await act(() => router.navigate({ to: '/settlement' }))
   await screen.findByRole('heading', { name: '費用結算' })
-  expect(screen.getByText('收 NT$ 55')).toBeInTheDocument()
+  expect(screen.getByText('應收 NT$ 55')).toBeInTheDocument()
   await act(() => router.navigate({ to: '/expenses' }))
   await user.click((await screen.findAllByRole('button', { name: /測試餐廳・晚餐/ }))[0])
   await user.click(await screen.findByRole('button', { name: '支出設定：測試餐廳・晚餐' }))

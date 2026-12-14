@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Empty, Modal } from '@/components/shared'
 import { type Restaurant } from '@/lib/domain'
 import { useApp } from '@/lib/use-app'
@@ -11,6 +12,7 @@ export function OrderHistory({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const displayMemberName = useMemberName()
   const { data } = useApp()
   return (
     <Modal
@@ -39,7 +41,7 @@ export function OrderHistory({
                 </span>
               </div>
               <p>
-                {data.members.find((m) => m.id === a.actorId)?.name} · {a.reason}
+                {displayMemberName(a.actorId)} · {a.reason}
               </p>
               <div className="grid grid-cols-[48px_1fr] gap-2.5 mt-[13px] p-[13px] bg-[#f6f9f1] rounded-[8px] text-xs text-[#8da076] wrap-anywhere max-md:grid-cols-[52px_1fr] max-md:text-[0.8125rem] max-md:leading-[1.8] [&>span]:text-[#aab895] [&>p]:leading-[1.6]">
                 <span>修改前</span>

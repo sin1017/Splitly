@@ -284,7 +284,7 @@ export function MemberPicker({
   label?: string
   members?: Member[]
 }) {
-  const { data } = useApp()
+  const { data, memberId } = useApp()
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -315,7 +315,7 @@ export function MemberPicker({
                 }
               />
               <Avatar member={m} small />
-              <span>{m?.name}</span>
+              <span>{id === memberId ? '我' : m?.name}</span>
             </label>
           )
         })}

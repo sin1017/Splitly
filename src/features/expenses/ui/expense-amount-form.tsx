@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Info, Modal, SubmitButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,7 +9,8 @@ import { useApp } from '@/lib/use-app'
 import { useState, type FormEvent } from 'react'
 
 export function ExpenseAmountForm({ expense, onClose }: { expense: Expense; onClose: () => void }) {
-  const { data, memberId, update } = useApp()
+  const displayMemberName = useMemberName()
+  const { memberId, update } = useApp()
   const [base, setBase] = useState(String(expense.base / 100)),
     [service, setService] = useState(String(expense.service / 100))
   const [reason, setReason] = useState(''),
@@ -82,7 +84,7 @@ export function ExpenseAmountForm({ expense, onClose }: { expense: Expense; onCl
                 <ul className="space-y-2">
                   {preview![key].map((p) => (
                     <li className="flex justify-between gap-3 text-sm" key={p.memberId}>
-                      <span>{data.members.find((m) => m.id === p.memberId)?.name}</span>
+                      <span>{displayMemberName(p.memberId)}</span>
                       <span>{money(p.amount)}</span>
                     </li>
                   ))}

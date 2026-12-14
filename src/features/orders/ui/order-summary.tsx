@@ -1,9 +1,6 @@
 import { Modal, Status } from '@/components/shared'
-import { Button } from '@/components/ui/button'
-import { orderDescription } from '@/features/orders/model/order-audit'
 import { money, orderTotal, restaurantTotal, type Restaurant } from '@/lib/domain'
 import { useApp } from '@/lib/use-app'
-import { toast } from 'sonner'
 export function OrderSummary({
   restaurant: r,
   open,
@@ -13,14 +10,14 @@ export function OrderSummary({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { data } = useApp()
+  const { data, memberId } = useApp()
   const orders = data.orders.filter((o) => o.restaurantId === r.id)
   const subtotal = restaurantTotal(data, r.id)
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="店家訂餐彙總"
+      title="大家的點餐"
       description="只列入有效、已送出的餐點，草稿與取消餐點不計。"
       wide
     >
@@ -38,8 +35,8 @@ export function OrderSummary({
                   {o.name} × {o.quantity}
                 </h3>
                 <p>
-                  {data.members.find((m) => m.id === o.ownerId)?.name} · {o.sugar && `${o.sugar}/${o.ice}`}{' '}
-                  {o.note}
+                  {o.ownerId === memberId ? '我' : data.members.find((m) => m.id === o.ownerId)?.name} ·{' '}
+                  {o.sugar && `${o.sugar}/${o.ice}`} {o.note}
                 </p>
               </div>
               <strong>{money(orderTotal(o))}</strong>
@@ -49,21 +46,6 @@ export function OrderSummary({
           <span>餐點小計</span>
           <strong>{money(subtotal)}</strong>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            const text = orders
-              .filter((o) => o.submitted && !o.cancelled)
-              .map((o) => `第${o.round}輪 ${orderDescription(o)}`)
-              .join('\n')
-            void navigator.clipboard
-              .writeText(text)
-              .then(() => toast.success('已複製訂餐彙總'))
-              .catch(() => toast.error('無法自動複製，請手動選取內容。'))
-          }}
-        >
-          複製訂餐彙總
-        </Button>
       </div>
     </Modal>
   )

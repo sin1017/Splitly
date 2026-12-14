@@ -32,7 +32,7 @@ describe('frontend preview routes', () => {
       expect(screen.queryByText('頁面暫時出了點狀況')).not.toBeInTheDocument()
       if (to === '/settlement') {
         expect(screen.getAllByText('NT$ 1,730').some((el) => el.classList.contains('amount-pay'))).toBe(true)
-        expect(screen.getByText('收 NT$ 4,990')).toHaveClass('amount-receive')
+        expect(screen.getByText('應收 NT$ 4,990')).toHaveClass('amount-receive')
         expect(
           screen.getAllByText('已結清 NT$ 0').every((el) => el.classList.contains('amount-neutral')),
         ).toBe(true)
@@ -56,7 +56,7 @@ describe('frontend preview routes', () => {
     await user.click(await screen.findByRole('option', { name: '阿哲' }))
     await user.click(screen.getByRole('button', { name: '新增共同代付者' }))
     await user.click(screen.getByRole('combobox', { name: '其他代付者 1' }))
-    await user.click(await screen.findByRole('option', { name: '小安' }))
+    await user.click(await screen.findByRole('option', { name: '我' }))
     await user.type(screen.getByLabelText('代付金額'), '20')
     await user.click(screen.getByRole('combobox', { name: '核算分攤方式' }))
     await user.click(await screen.findByRole('option', { name: '自訂各人分攤金額' }))
@@ -64,8 +64,8 @@ describe('frontend preview routes', () => {
       await user.clear(input)
       await user.type(input, '0')
     }
-    await user.clear(screen.getByLabelText('小安 分攤金額'))
-    await user.type(screen.getByLabelText('小安 分攤金額'), '100')
+    await user.clear(screen.getByLabelText('我 分攤金額'))
+    await user.type(screen.getByLabelText('我 分攤金額'), '100')
     await user.click(screen.getByRole('button', { name: '確認並納入結算' }))
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: '核對餐廳帳單' })).not.toBeInTheDocument(),
@@ -93,6 +93,7 @@ describe('frontend preview routes', () => {
       )
       const user = userEvent.setup()
       await user.click(await screen.findByRole('button', { name: '建立第一個活動' }))
+      await user.type(screen.getByLabelText('主揪姓名／暱稱'), '小林')
       await user.type(await screen.findByLabelText('活動名稱'), '我的第一趟旅行')
       await user.click(screen.getByRole('button', { name: '建立活動' }))
       expect(await screen.findByRole('heading', { name: '聚餐、旅行輕鬆分帳' })).toBeInTheDocument()

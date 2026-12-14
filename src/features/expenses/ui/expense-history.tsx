@@ -1,17 +1,17 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { money, type Expense } from '@/lib/domain'
 import { useApp } from '@/lib/use-app'
 import { History } from 'lucide-react'
 
 export function ExpenseHistory({ expenseId }: { expenseId?: string }) {
+  const displayMemberName = useMemberName()
   const { data, activityId } = useApp()
   const entries = (data.expenseAudit || []).filter(
     (e) => e.activityId === activityId && (!expenseId || e.expenseId === expenseId),
   )
   if (!entries.length) return null
   const allocations = (expense: Expense, key: 'payers' | 'shares') =>
-    expense[key]
-      .map((p) => `${data.members.find((m) => m.id === p.memberId)?.name || p.memberId} ${money(p.amount)}`)
-      .join('、')
+    expense[key].map((p) => `${displayMemberName(p.memberId) || p.memberId} ${money(p.amount)}`).join('、')
   return (
     <section className="mt-5 rounded-xl border border-border bg-card p-4 md:p-5" aria-label="支出異動紀錄">
       <h2 className="flex items-center gap-2 text-base">
@@ -30,7 +30,7 @@ export function ExpenseHistory({ expenseId }: { expenseId?: string }) {
               </time>
             </div>
             <p className="mt-1 text-sm">
-              {data.members.find((m) => m.id === entry.actorId)?.name || entry.actorId}・{entry.reason}
+              {displayMemberName(entry.actorId) || entry.actorId}・{entry.reason}
             </p>
             <p className="mt-1 text-sm">
               {money(entry.before.total)} →{' '}

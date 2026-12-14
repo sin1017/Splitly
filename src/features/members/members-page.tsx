@@ -1,9 +1,11 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Avatar, PageHeading, SectionHeading, Status } from '@/components/shared'
 import { balances, money } from '@/lib/domain'
 import { useApp } from '@/lib/use-app'
 import { Users } from 'lucide-react'
 
 export function MembersPage() {
+  const displayMemberName = useMemberName()
   const { data, activityId } = useApp()
   const activity = data.activities.find((a) => a.id === activityId)!
   return (
@@ -38,7 +40,7 @@ export function MembersPage() {
             <tbody>
               {activity.memberIds.map((id) => (
                 <tr key={id}>
-                  <th scope="row">{data.members.find((m) => m.id === id)?.name}</th>
+                  <th scope="row">{displayMemberName(id)}</th>
                   {data.restaurants
                     .filter((r) => r.activityId === activityId)
                     .map((r) => (
@@ -77,7 +79,7 @@ export function MembersPage() {
                   {id === activity.hostId ? '活動主揪' : '參與成員'}
                 </Status>
               </div>
-              <h2>{m.name}</h2>
+              <h2>{displayMemberName(m.id)}</h2>
               <p>{m.tagline}</p>
               <div className="member-participation [&>span]:text-[0.7rem] [&>span]:text-[#a3ac99] max-md:[&>span]:text-[0.8125rem] [&>div]:flex [&>div]:flex-wrap [&>div]:gap-[7px] max-md:[&>div]:gap-2">
                 <span>參加的點餐</span>

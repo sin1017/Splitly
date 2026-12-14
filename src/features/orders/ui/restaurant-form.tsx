@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Choice, Info, MemberPicker, Modal, SubmitButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -7,6 +8,7 @@ import { useApp } from '@/lib/use-app'
 import { useState } from 'react'
 
 export function RestaurantForm({ onClose, existing }: { onClose: () => void; existing?: Restaurant }) {
+  const displayMemberName = useMemberName()
   const { data, memberId, activityId, update } = useApp()
   const activity = data.activities.find((a) => a.id === activityId)!
   const [name, setName] = useState(existing?.name || ''),
@@ -173,7 +175,7 @@ export function RestaurantForm({ onClose, existing }: { onClose: () => void; exi
                 { value: '', label: '尚未指定' },
                 ...activity.memberIds.map((value) => ({
                   value,
-                  label: data.members.find((m) => m.id === value)!.name,
+                  label: displayMemberName(value),
                 })),
               ]}
             />

@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Avatar, Empty, Info, PageHeading, SectionHeading, Status } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { methodNames } from '@/features/settlement/model/payment-methods'
@@ -13,21 +14,13 @@ import {
 } from '@/lib/domain'
 import { useApp } from '@/lib/use-app'
 import { cashFlowClass } from '@/lib/utils'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Check,
-  CircleCheck,
-  Clock3,
-  Settings2,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react'
+import { Check, CircleCheck, Clock3, Settings2, ShieldCheck, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { CollectionSettings, PaymentForm } from './ui'
 
 export function SettlementPage() {
   const { data, activityId, memberId, update, pending } = useApp()
+  const memberName = useMemberName()
   const [settings, setSettings] = useState(false),
     [payment, setPayment] = useState<{ transfer: Transfer; receive: boolean } | null>(null)
   const rows = balances(data, activityId),
@@ -105,14 +98,6 @@ export function SettlementPage() {
                       <h3>{receive ? `${other?.name} 付給我` : `付給 ${other?.name}`}</h3>
                       <p>{receive ? '應收款項' : '應付款項'}</p>
                     </div>
-                    <span
-                      className={
-                        'text-[#b5bd96] [&.receive]:text-[#7b9f63] [&>svg]:size-5 ' +
-                        (receive ? 'receive' : '')
-                      }
-                    >
-                      {receive ? <ArrowDownLeft /> : <ArrowUpRight />}
-                    </span>
                   </div>
                   <div className="flex justify-between items-center gap-2.5 my-5 mx-0 flex-wrap [&>strong]:text-2xl [&>strong]:tracking-[-0.03em] [&>strong]:text-[#66874b] max-md:[&>strong]:text-[1.6rem] [&>span]:text-[0.8125rem] [&>span]:text-[#71865e] max-md:[&>span]:text-sm">
                     <strong
@@ -131,7 +116,7 @@ export function SettlementPage() {
                     onClick={() => setPayment({ transfer: { ...t, amount: available }, receive })}
                     disabled={!available}
                   >
-                    {available ? (receive ? '記錄已收到款項' : '填寫已付款') : '等待收款人確認'}
+                    {available ? (receive ? '收款確認' : '付款') : '等待收款人確認'}
                   </Button>
                 </article>
               )
@@ -153,8 +138,7 @@ export function SettlementPage() {
                   <Status tone="amber">等待收款確認</Status>
                   <div className="field-row">
                     <h3>
-                      {data.members.find((m) => m.id === p.fromId)?.name} 付給{' '}
-                      {data.members.find((m) => m.id === p.toId)?.name}
+                      {memberName(p.fromId)} 付給 {memberName(p.toId)}
                     </h3>
                     <strong
                       className={cashFlowClass(
@@ -192,7 +176,10 @@ export function SettlementPage() {
         </section>
       </div>
       <section className="surface">
-        <SectionHeading title="成員結算總表" subtitle="每個人的分攤、代付與剩餘金額，一起看清楚。" />
+        <SectionHeading
+          title="成員結算總表"
+          subtitle="各成員的分攤、代付與剩餘金額；實際收付款對象請查看上方收付款明細。"
+        />
         <div className="balance-table">
           <div className="grid grid-cols-[minmax(150px,_1.2fr)_repeat(3,_minmax(0,_1fr))] gap-[15px] items-center py-[13px] px-0 text-[0.8125rem] text-[#6d835c] border-b border-solid border-b-border max-md:hidden max-[1001px]:grid-cols-[130px_repeat(3,_minmax(0,_1fr))] max-[1001px]:gap-2 [&>span:not(:first-child)]:text-right">
             <span>成員</span>
@@ -207,15 +194,12 @@ export function SettlementPage() {
             >
               <div>
                 <Avatar member={data.members.find((m) => m.id === row.memberId)} small />
-                <strong>{data.members.find((m) => m.id === row.memberId)?.name}</strong>
-                {row.memberId === memberId && (
-                  <span className="tiny text-[0.8125rem] text-muted-foreground">我</span>
-                )}
+                <strong>{memberName(row.memberId)}</strong>
               </div>
               <span data-label="應分攤">{money(row.share)}</span>
               <span data-label="已代付">{money(row.paid)}</span>
               <strong className={cashFlowClass(row.net)} data-label="剩餘">
-                {row.net ? (row.net > 0 ? '收 ' : '付 ') : '已結清 '}
+                {row.net ? (row.net > 0 ? '應收 ' : '應付 ') : '已結清 '}
                 {money(Math.abs(row.net))}
               </strong>
             </div>
@@ -235,8 +219,7 @@ export function SettlementPage() {
               </span>
               <div>
                 <h3>
-                  {data.members.find((m) => m.id === p.fromId)?.name} 付給{' '}
-                  {data.members.find((m) => m.id === p.toId)?.name}
+                  {memberName(p.fromId)} 付給 {memberName(p.toId)}
                 </h3>
                 <p>{methodNames[p.method]} · 收款人已確認</p>
                 {p.note && <p className="muted-note">{p.note}</p>}

@@ -81,7 +81,7 @@ export function PaymentForm({
       open
       onOpenChange={(open) => !open && onClose()}
       title={receive ? '確認收到款項' : '標記已付款'}
-      description={`${sender.name} 支付給 ${recipient.name}`}
+      description={`${sender.id === memberId ? '我' : sender.name} 支付給 ${recipient.id === memberId ? '我' : recipient.name}`}
     >
       <form className="form-stack" onSubmit={submit}>
         <div className="form-field">

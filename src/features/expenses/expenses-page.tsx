@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Avatar, Empty, Info, PageHeading } from '@/components/shared'
 import { Input } from '@/components/ui/input'
 import { ExpenseIcon } from '@/features/shared'
@@ -11,6 +12,7 @@ import { useState } from 'react'
 import { ExpenseDetail, ExpenseHistory } from './ui'
 
 export function ExpensesPage() {
+  const displayMemberName = useMemberName()
   const { data, activityId, memberId } = useApp()
   const [filter, setFilter] = useState('all'),
     [day, setDay] = useState('all'),
@@ -113,7 +115,7 @@ export function ExpensesPage() {
                           {e.payers.map((p) => (
                             <span key={p.memberId}>
                               <Avatar member={data.members.find((m) => m.id === p.memberId)} small />
-                              {data.members.find((m) => m.id === p.memberId)?.name}
+                              {displayMemberName(p.memberId)}
                             </span>
                           ))}
                         </div>
@@ -156,7 +158,7 @@ export function ExpensesPage() {
                   </div>
                   <div className="max-md:flex max-md:items-end max-md:justify-between max-md:gap-[15px] max-md:mt-4.5 [&>span]:text-[0.8125rem] [&>span]:text-[#6f835f] max-md:[&>span]:leading-[1.7] max-md:[&>strong]:whitespace-nowrap max-md:[&>strong]:text-[1.05rem] max-md:[&>strong]:text-[#66844d]">
                     <span>
-                      {e.payers.map((p) => data.members.find((m) => m.id === p.memberId)?.name).join('、')}
+                      {e.payers.map((p) => displayMemberName(p.memberId)).join('、')}
                       代付 · {e.shares.length} 人分攤
                     </span>
                     <strong>

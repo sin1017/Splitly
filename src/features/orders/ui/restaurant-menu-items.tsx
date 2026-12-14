@@ -29,10 +29,17 @@ export function RestaurantMenuItems({
   ]
   const value = groups.some((group) => group.value === chosen) ? chosen : 'all'
   const grid = (items: MenuItem[]) => (
-    <div className="grid grid-cols-2 gap-4 max-[375px]:grid-cols-1 max-[1201px]:gap-3">
-      {items.map((item) => (
-        <MenuItemCard key={item.id} item={item} {...props} />
-      ))}
+    <div
+      role="region"
+      aria-label="菜單品項列表"
+      tabIndex={0}
+      className="max-h-[min(60dvh,40rem)] overflow-y-auto overscroll-y-contain rounded-lg p-1 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <div className="grid grid-cols-2 gap-4 max-[375px]:grid-cols-1 max-[1201px]:gap-3">
+        {items.map((item) => (
+          <MenuItemCard key={item.id} item={item} {...props} />
+        ))}
+      </div>
     </div>
   )
   if (!hasRecognizedCategories) return grid(menu)

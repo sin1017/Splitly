@@ -23,6 +23,7 @@ it('creates members, edits persisted activity details, cancels deletion, then de
     </QueryClientProvider>,
   )
   await user.click(await screen.findByRole('button', { name: '建立第一個活動' }))
+  await user.type(screen.getByLabelText('主揪姓名／暱稱'), '小林')
   await user.type(screen.getByLabelText('活動名稱'), '週末旅行')
   await user.type(screen.getByLabelText('新成員暱稱'), '新朋友')
   await user.click(screen.getByRole('button', { name: '加入名單' }))
@@ -30,6 +31,7 @@ it('creates members, edits persisted activity details, cancels deletion, then de
   await user.click(screen.getByRole('button', { name: '建立活動' }))
   await screen.findByRole('heading', { name: '週末旅行' })
   let data = await mockRepository.load()
+  expect(data.members.find((m) => m.id === 'local-user')?.name).toBe('小林')
   const friend = data.members.find((m) => m.name === '新朋友')!
   expect(data.activities[0].memberIds).toContain(friend.id)
   expect(screen.queryByRole('menuitem', { name: '編輯活動' })).not.toBeInTheDocument()

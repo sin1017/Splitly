@@ -31,6 +31,8 @@ export function ActivityForm({
     [end, setEnd] = useState(existing?.end || today),
     [ids, setIds] = useState(existing?.memberIds || [memberId]),
     [error, setError] = useState('')
+  const self = data.members.find((member) => member.id === memberId)
+  const [hostName, setHostName] = useState(self?.name === '我' ? '' : self?.name || '')
   const [draftMembers, setDraftMembers] = useState<Member[]>([])
   const [memberName, setMemberName] = useState('')
   const members = [...data.members, ...draftMembers]
@@ -51,6 +53,20 @@ export function ActivityForm({
     e.preventDefault()
     try {
       setError('')
+      const displayName = hostName.trim()
+      if (!displayName) throw new Error('請填寫主揪姓名／暱稱。')
+      // Save the identity separately: cloud activity writes cannot also change a profile.
+      if (displayName !== self?.name) {
+        await update(
+          (current) => ({
+            ...current,
+            members: current.members.map((member) =>
+              member.id === memberId ? { ...member, name: displayName } : member,
+            ),
+          }),
+          '已儲存主揪姓名',
+        )
+      }
       const id = existing?.id || crypto.randomUUID()
       const fields = { name, location, purpose, start, end, memberIds: ids, closed }
       await update(
@@ -88,6 +104,20 @@ export function ActivityForm({
         <span className="feature-icon green">
           <CalendarDays />
         </span>
+        <div className="form-field">
+          <label htmlFor="activity-host-name">主揪姓名／暱稱</label>
+          <Input
+            id="activity-host-name"
+            value={hostName}
+            onChange={(e) => setHostName(e.target.value)}
+            placeholder="填寫朋友認得的名字"
+            required
+            maxLength={40}
+          />
+          <p className="text-sm text-muted-foreground">
+            其他成員會看到這個名字；你自己的畫面顯示「我」。此姓名會同步用於你參加的活動。
+          </p>
+        </div>
         <div className="form-field">
           <label htmlFor="activity-name">活動名稱</label>
           <Input

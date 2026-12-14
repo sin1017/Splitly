@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Avatar, Status } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { canEditOrder, canManage, money, orderTotal, type Order, type Restaurant } from '@/lib/domain'
@@ -14,6 +15,7 @@ export function OrderRow({
   onEdit: (order: Order) => void
   onCancel: (order: Order) => void
 }) {
+  const displayMemberName = useMemberName()
   const { data, memberId } = useApp()
   const manager = canManage(data, r, memberId)
   const owner = data.members.find((m) => m.id === o.ownerId),
@@ -45,7 +47,7 @@ export function OrderRow({
         {o.sugar && `${o.sugar} / ${o.ice} · `}
         {o.participantIds.length === 1
           ? '個人獨享'
-          : `共享：${o.participantIds.map((id) => data.members.find((m) => m.id === id)?.name).join('、')}`}
+          : `共享：${o.participantIds.map((id) => displayMemberName(id)).join('、')}`}
         {o.note && (
           <>
             <br />

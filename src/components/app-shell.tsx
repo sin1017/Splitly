@@ -168,7 +168,7 @@ export function AppShell() {
           <div className="flex items-center gap-2.5 border-t border-solid border-t-border mt-5.5 pt-4.5 [&_.member-avatar]:size-8.5 [&_.member-avatar]:text-[0.8rem] [&_strong]:block [&_strong]:text-[0.8rem] [&_span:not(.member-avatar)]:block [&_span:not(.member-avatar)]:text-[0.65rem] [&_span:not(.member-avatar)]:text-[#9aa89e] [&_span:not(.member-avatar)]:mt-[3px] [&>svg]:ml-auto [&>svg]:text-[#8eab96] [&>svg]:size-[15px]">
             <Avatar member={member} />
             <div>
-              <strong>{member.name}</strong>
+              <strong>我</strong>
               <span>{MOCK_ENABLED ? '示範參與者' : '本機使用者'}</span>
             </div>
             <Check />
@@ -200,7 +200,7 @@ export function AppShell() {
                   onChange={(id) => setMemberId(id)}
                   options={data.members.map((m) => ({
                     value: m.id,
-                    label: m.name + (m.id === activity.hostId ? ' · 主揪' : ''),
+                    label: (m.id === memberId ? '我' : m.name) + (m.id === activity.hostId ? ' · 主揪' : ''),
                     hint: m.tagline,
                   }))}
                 />

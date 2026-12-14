@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { Avatar, Info, Modal, Status } from '@/components/shared'
 import { ExpenseActions } from '@/features/expenses/ui/expense-actions'
 import { ExpenseHistory } from '@/features/expenses/ui/expense-history'
@@ -7,9 +8,10 @@ import { Link } from '@tanstack/react-router'
 import { FileText } from 'lucide-react'
 
 export function ExpenseDetail({ expense, onClose }: { expense: Expense; onClose: () => void }) {
+  const displayMemberName = useMemberName()
   const { data } = useApp()
   const e = data.expenses.find((record) => record.id === expense.id) || expense
-  const name = (id: string) => data.members.find((m) => m.id === id)?.name
+  const name = (id: string) => displayMemberName(id)
   return (
     <Modal
       open

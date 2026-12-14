@@ -64,8 +64,10 @@ export function RestaurantHeader({
         <div className="flex gap-2.5 items-center max-md:gap-[9px] max-md:flex-wrap [&>span]:text-sm [&>span]:text-[#6a7c65] max-md:[&>span]:text-[0.8125rem] max-md:[&>span]:max-w-none md:max-[1201px]:[&>span]:max-w-50">
           <AvatarStack ids={r.memberIds} />
           <span>
-            {data.members.find((m) => m.id === r.creatorId)?.name}建立 ·{' '}
-            {r.payerId ? data.members.find((m) => m.id === r.payerId)?.name + '代付' : '代付者待確認'}
+            {r.creatorId === memberId ? '我' : data.members.find((m) => m.id === r.creatorId)?.name}建立 ·{' '}
+            {r.payerId
+              ? (r.payerId === memberId ? '我' : data.members.find((m) => m.id === r.payerId)?.name) + '代付'
+              : '代付者待確認'}
           </span>
         </div>
         <div className="flex gap-[3px] flex-wrap max-md:grid max-md:gap-1.5 max-md:grid-cols-4 md:max-[1201px]:gap-px [&>[data-slot='button']]:py-2 [&>[data-slot='button']]:px-[9px] [&>[data-slot='button']]:text-sm [&>[data-slot='button']]:min-h-10 max-md:[&>[data-slot='button']]:py-1.5 max-md:[&>[data-slot='button']]:px-[5px] max-md:[&>[data-slot='button']]:text-xs max-md:[&>[data-slot='button']]:gap-[5px] [&_svg]:size-3.5 max-md:[&>button:last-child]:col-span-full max-md:[&>button:last-child]:text-sm max-md:[&>button:last-child]:min-h-[43px]">
@@ -77,7 +79,7 @@ export function RestaurantHeader({
               </Button>
               <Button variant="ghost" onClick={() => setSummary(true)}>
                 <ClipboardList />
-                彙總
+                大家的點餐
               </Button>
               <Button
                 variant="ghost"

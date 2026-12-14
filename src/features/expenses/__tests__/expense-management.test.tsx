@@ -87,7 +87,7 @@ it('allows creator edits, reserves deletion for the host, and displays history a
   data = await mockRepository.load()
   expect(data.expenses.some((e) => e.id === expense.id)).toBe(false)
   expect(data.expenseAudit).toHaveLength(2)
-  expect(await screen.findByText(/阿哲・重複費用/)).toBeInTheDocument()
+  expect(await screen.findByText(/我・重複費用/)).toBeInTheDocument()
   expect(data.expenseAudit?.[0].before.total).toBe(22000)
   expect(JSON.parse(localStorage.getItem('splitly-react-demo-v1')!).expenseAudit).toHaveLength(2)
   client.clear()

@@ -1,3 +1,4 @@
+import { useMemberName } from '@/lib/use-member-name'
 import { AvatarStack, Empty, PageHeading, SectionHeading, Status } from '@/components/shared'
 import { ActivityActions } from '@/features/activities/ui/activity-actions'
 import { ExpenseDetail } from '@/features/expenses/ui/expense-detail'
@@ -22,6 +23,7 @@ import {
 import { useState } from 'react'
 
 export function OverviewPage() {
+  const displayMemberName = useMemberName()
   const { data, memberId, activityId } = useApp()
   const activity = data.activities.find((a) => a.id === activityId)!
   const restaurants = data.restaurants.filter((r) => r.activityId === activityId)
@@ -240,8 +242,7 @@ export function OverviewPage() {
               <div>
                 <h3>{e.name}</h3>
                 <p>
-                  {shortDate(e.date)} · {data.members.find((m) => m.id === e.creatorId)?.name}記錄 ·{' '}
-                  {e.shares.length} 人分攤
+                  {shortDate(e.date)} · {displayMemberName(e.creatorId)}記錄 · {e.shares.length} 人分攤
                 </p>
               </div>
               <strong>{money(e.total)}</strong>
