@@ -42,6 +42,7 @@ it('requires review, saves the source photo and imports corrected menu items int
   const file = new File(['test-image'], 'menu.jpg', { type: 'image/jpeg' })
   vi.mocked(recognizeMenu).mockResolvedValue({
     rows: parseMenu([
+      { text: '甜品', confidence: 95 },
       { text: '芝麻布丁 60', confidence: 95 },
       { text: '含芝麻、奶製品', confidence: 95 },
       { text: '未標價餐點', confidence: 90 },
@@ -72,11 +73,15 @@ it('requires review, saves the source photo and imports corrected menu items int
     expect(screen.queryByRole('heading', { name: '照片辨識匯入菜單' })).not.toBeInTheDocument(),
   )
   expect(screen.getByRole('button', { name: '點選芝麻布丁' })).toBeEnabled()
+  await user.click(screen.getByRole('tab', { name: '甜點（1）' }))
+  expect(screen.getByRole('button', { name: '點選芝麻布丁' })).toBeEnabled()
+  expect(screen.queryByRole('button', { name: '點選紅燒牛肉麵' })).not.toBeInTheDocument()
   expect(screen.getByText('含芝麻、奶製品')).toBeInTheDocument()
   const saved = await mockRepository.load()
   expect(saved.menu.find((m) => m.name === '芝麻布丁')).toMatchObject({
     price: 6550,
     description: '含芝麻、奶製品',
+    recognizedCategory: true,
   })
   expect(saved.menu.some((m) => m.name === '未標價餐點')).toBe(false)
   expect(saved.restaurants[0].menuPhotos).toHaveLength(1)

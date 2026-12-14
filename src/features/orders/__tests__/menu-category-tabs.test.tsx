@@ -46,3 +46,48 @@ it('filters recognized categories, retains unclassified items and defaults back 
   expect(screen.getByRole('button', { name: '點選魚片' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '點選米飯' })).toBeInTheDocument()
 })
+
+it('restores category tabs for an older photo import after reloading its saved ledger', async () => {
+  const { AppContext } = await import('@/lib/use-app')
+  const { ledgerSchema } = await import('@/shared/ledger-schema')
+  const { RestaurantMenu } = await import('../ui/restaurant-menu')
+  const data = createSeed()
+  const legacy = { ...make('鴻禧菇', '菇類'), price: 12000 }
+  delete legacy.recognizedCategory
+  data.menu = [legacy]
+  data.audit = [
+    {
+      id: 'old-import',
+      restaurantId: restaurant.id,
+      actorId: restaurant.creatorId,
+      time: '2026-12-14T00:00:00.000Z',
+      action: '匯入辨識菜單',
+      before: '原有 0 個品項',
+      after: '鴻禧菇・120 元・無餐點說明',
+      reason: '已人工核對辨識結果',
+    },
+  ]
+  const restored = ledgerSchema.parse(JSON.parse(JSON.stringify(data)))
+  render(
+    <AppContext.Provider
+      value={{
+        data: restored,
+        memberId: restaurant.creatorId,
+        setMemberId: vi.fn(),
+        activityId: restaurant.activityId,
+        setActivityId: vi.fn(),
+        update: vi.fn(),
+        pending: false,
+        reset: vi.fn(),
+      }}
+    >
+      <RestaurantMenu
+        restaurant={restaurant}
+        setImporting={vi.fn()}
+        setMenuEdit={vi.fn()}
+        setEditing={vi.fn()}
+      />
+    </AppContext.Provider>,
+  )
+  expect(screen.getByRole('tab', { name: '菇類（1）' })).toBeInTheDocument()
+})

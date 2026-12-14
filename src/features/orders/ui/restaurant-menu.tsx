@@ -1,3 +1,4 @@
+import { restoreMenuCategories } from '../model/restore-menu-categories'
 import { RestaurantMenuItems } from './restaurant-menu-items'
 import { Empty } from '@/components/shared'
 import { Button } from '@/components/ui/button'
@@ -17,7 +18,10 @@ export function RestaurantMenu({
 }) {
   const { data, memberId } = useApp()
   const manager = canManage(data, r, memberId)
-  const menu = data.menu.filter((i) => i.restaurantId === r.id)
+  const menu = restoreMenuCategories(
+    data.menu.filter((i) => i.restaurantId === r.id),
+    data.audit,
+  )
   return (
     <section>
       <div className="flex justify-between items-center gap-2.5 flex-wrap mt-0 mb-5 mx-0 max-md:gap-[13px] max-md:mb-[17px]">
