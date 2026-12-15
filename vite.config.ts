@@ -7,13 +7,13 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8787',
+        target: 'http://127.0.0.1:8888',
         changeOrigin: true,
         configure(proxy) {
           proxy.on('proxyReq', (proxyRequest, incoming) => {
             // Only rewrite a genuine same-origin development request, preserving CSRF checks.
             if (incoming.headers.origin === `http://${incoming.headers.host}`) {
-              proxyRequest.setHeader('Origin', 'http://127.0.0.1:8787')
+              proxyRequest.setHeader('Origin', 'http://127.0.0.1:8888')
             }
           })
         },

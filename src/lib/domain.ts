@@ -254,7 +254,7 @@ export function toCents(value: string): number {
   return result
 }
 export const money = (cents: number, symbol = true) =>
-  (symbol ? 'NT$ ' : '') + (cents / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 })
+  (symbol ? 'NT$ ' : '') + (cents / 100).toLocaleString('zh-TW', { maximumFractionDigits: 0 })
 export const shortDate = (date: string) => date.slice(5).replace('-', '/')
 
 export function undoPayment(data: Data, id: Id, actorId: Id): Data {

@@ -3,20 +3,33 @@ import { resolve } from 'node:path'
 import { parseEnv } from 'node:util'
 import ts from 'typescript'
 const placeholder = '00000000-0000-0000-0000-000000000000'
+export async function cloudflareEnvironment({ root = process.cwd(), env = process.env } = {}) {
+  let local = {}
+  try {
+    local = parseEnv(await readFile(resolve(root, '.env'), 'utf8'))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  return { ...local, ...env }
+}
 export async function generateCloudflareConfig(mode, { root = process.cwd(), env = process.env } = {}) {
   if (!['local', 'test', 'deploy'].includes(mode)) throw new Error('不支援的 Cloudflare 設定模式')
   const source = await readFile(resolve(root, 'wrangler.jsonc'), 'utf8')
   const parsed = ts.parseConfigFileTextToJson('wrangler.jsonc', source)
   if (parsed.error) throw new Error('wrangler.jsonc 格式錯誤')
   const config = parsed.config
-  let local = {}
-  if (mode !== 'test')
-    try {
-      local = parseEnv(await readFile(resolve(root, '.env'), 'utf8'))
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-    }
-  const values = mode === 'test' ? {} : { ...local, ...env }
+  const values = mode === 'test' ? {} : await cloudflareEnvironment({ root, env })
+  for (const name of ['OPENAI_MENU_MODEL', 'MENU_AI_FREE_ONLY_CONFIRMED', 'MENU_AI_DAILY_LIMIT']) {
+    if (values[name] !== undefined) config.vars[name] = values[name].trim()
+  }
+  if (!['true', 'false'].includes(config.vars.MENU_AI_FREE_ONLY_CONFIRMED))
+    throw new Error('MENU_AI_FREE_ONLY_CONFIRMED 必須是 true 或 false（請勿寫成 ture）')
+  if (
+    !/^\d+$/.test(config.vars.MENU_AI_DAILY_LIMIT) ||
+    Number(config.vars.MENU_AI_DAILY_LIMIT) < 1 ||
+    Number(config.vars.MENU_AI_DAILY_LIMIT) > 100
+  )
+    throw new Error('MENU_AI_DAILY_LIMIT 必須是 1–100 的整數')
   const id = values.SPLITLY_D1_DATABASE_ID?.trim()
   if (mode === 'deploy' && (!id || id === placeholder))
     throw new Error(

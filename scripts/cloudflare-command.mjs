@@ -2,7 +2,9 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { generateCloudflareConfig } from './cloudflare-config.mjs'
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { cloudflareEnvironment, generateCloudflareConfig } from './cloudflare-config.mjs'
 const require = createRequire(import.meta.url),
   cli = resolve(dirname(require.resolve('wrangler/package.json')), 'bin/wrangler.js')
 function wrangler(args, cwd) {
@@ -29,7 +31,7 @@ export async function runCloudflareCommand(command, { root = process.cwd(), env 
     withConfig = ['--config', config]
   const execute = run || ((args) => wrangler(args, root))
   if (command === 'dev')
-    await execute(['dev', '--port', '8787', '--env-file', resolve(root, '.env'), ...withConfig])
+    await execute(['dev', '--port', '8888', '--env-file', resolve(root, '.env'), ...withConfig])
   else if (command.startsWith('migrate-'))
     await execute([
       'd1',
@@ -48,8 +50,22 @@ export async function runCloudflareCommand(command, { root = process.cwd(), env 
       ...withConfig,
     ])
   else {
-    await execute(['d1', 'migrations', 'apply', 'DB', '--remote', ...withConfig])
-    await execute(['deploy', ...withConfig])
+    const values = await cloudflareEnvironment({ root, env })
+    const key = values.OPENAI_API_KEY?.trim()
+    let directory
+    try {
+      const secrets = []
+      if (key) {
+        directory = await mkdtemp(resolve(tmpdir(), 'splitly-deploy-secrets-'))
+        const file = resolve(directory, 'secrets.json')
+        await writeFile(file, JSON.stringify({ OPENAI_API_KEY: key }), { mode: 0o600 })
+        secrets.push('--secrets-file', file)
+      }
+      await execute(['d1', 'migrations', 'apply', 'DB', '--remote', ...withConfig])
+      await execute(['deploy', ...withConfig, ...secrets])
+    } finally {
+      if (directory) await rm(directory, { recursive: true, force: true })
+    }
   }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

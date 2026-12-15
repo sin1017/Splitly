@@ -80,13 +80,13 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-此指令會確認本機 D1 migrations，再同時啟動 Wrangler API（8787 埠）與 Vite 前端。按 Ctrl+C 會一起停止。如果你已開著舊的 Vite，請先停止再重新執行。
+此指令會確認本機 D1 migrations，再同時啟動 Wrangler API（8888 埠）與 Vite 前端。按 Ctrl+C 會一起停止。如果你已開著舊的 Vite，請先停止再重新執行。
 
 若需要分開執行，兩個終端機分別使用 `pnpm dev:api` 與 `pnpm dev:web`。只啟動前端時，`/api` 會因後端未啟動而失敗。
 
-開啟 Vite 印出的網址。Vite 將 `/api` 轉送至 `http://127.0.0.1:8787`，Wrangler 使用本機 D1 與本機 R2；不需要使用 `--remote`。
+開啟 Vite 印出的網址。Vite 將 `/api` 轉送至 `http://127.0.0.1:8888`，Wrangler 使用本機 D1 與本機 R2；不需要使用 `--remote`。
 
-也可直接用 Wrangler 顯示的 `http://localhost:8787` 預覽建置後的完整應用程式。Cookie、訪客身分與舊 localStorage 都依網站來源區分；localhost、127.0.0.1、不同 port 與正式網域不共用資料。
+也可直接用 Wrangler 顯示的 `http://localhost:8888` 預覽建置後的完整應用程式。Cookie、訪客身分與舊 localStorage 都依網站來源區分；localhost、127.0.0.1、不同 port 與正式網域不共用資料。
 
 檢查命令：
 
@@ -131,6 +131,18 @@ pnpm run deploy
 
 若先前已保存身分恢復連結，既有連結仍可使用；目前介面不額外提供個人資料與恢復連結設定頁。
 
+## AI 金鑰與 Cloudflare 環境變數
+
+線上辨識透過 Worker 的 `env.OPENAI_API_KEY` 讀取金鑰，另需 `MENU_AI_FREE_ONLY_CONFIRMED=true` 才會啟用。請在 **Workers & Pages → splitly → Settings → Variables and Secrets** 新增名稱為 `OPENAI_API_KEY` 的 **Secret**，儲存並部署設定。一般文字變數技術上也能讀取，但金鑰應使用 Secret 保護。
+
+也可以統一在 **Build → Build variables and secrets** 設定 `OPENAI_API_KEY`（類型選 Secret）。`pnpm run deploy` 會讀取建置環境或本機 `.env`，只將這個金鑰透過 Wrangler `--secrets-file` 上傳為 Worker Secret；暫存檔放在系統暫存目錄，權限為 0600，成功或失敗後都會清除。不會上傳其他建置秘密，也不會將金鑰寫入 `wrangler.deploy.json`、前端或 Git。未提供金鑰時不覆寫既有 Worker Secret。`deploy:check` 不上傳金鑰，也不產生金鑰暫存檔。本機 `.env` 不會隨 Git 自動送到 Cloudflare；直接執行 `npx wrangler deploy` 仍會繞過本專案的同步流程。請勿將金鑰放入 `VITE_` 變數或 `wrangler.jsonc`。
+
+建置環境的 `OPENAI_MENU_MODEL`、`MENU_AI_FREE_ONLY_CONFIRMED` 與 `MENU_AI_DAILY_LIMIT` 也會帶入 Worker vars。免費額度確認必須拼成 `true` 或 `false`，`ture` 會在部署前被拒絕；每日上限需為 1–100 的整數。只在使用者確實確認免費抵用額度且未開啟付費／自動加值時使用 `true`，此設定本身不是供應商的費用上限。
+
+`keep_vars: true` 讓後續部署保留控制台新增的執行階段文字變數；設定檔內明確宣告的同名 `vars` 仍以設定檔為準。此選項不會恢復已遺失的變數，也不會把建置變數變成執行階段變數。現有 Worker secrets 由 Cloudflare 保留，不應將同名金鑰加入 `vars`。
+
+確認是否啟用時，可上傳菜單查看「辨識方式」：應顯示 AI；若顯示「AI 尚未啟用」，請確認正確 Worker／環境、名稱大小寫、金鑰非空白及免費額度確認設定。設定正確並不代表帳號有可用免費額度；尚未確認額度時不要為驗證設定而呼叫 AI。
+
 ## 儲存設計與目前範圍
 
 - `members`／`sessions`／`recoveries`：訪客資料、雜湊後的 Cookie token、恢復 token。正式 API 的操作人由 Cookie 決定，不接受前端指定身分。
@@ -142,7 +154,7 @@ pnpm run deploy
 - `object_deletions`：刪除活動時一併建立照片清理工作；每日 UTC 03:00 重試失敗的物件刪除，並清理過期 session／邀請／恢復 token。排程每次處理至多 100 張，活動刪除後照片立即無法透過 API 存取。
 - 前端每 15 秒同步一次，重新聚焦時也會更新。現階段需要連線才能載入與儲存；斷線時保留已載入的畫面並提示，**尚未實作 IndexedDB 離線快取／離線操作佇列**。
 - 過往活動仍是「顯示最近十筆」，並非自動刪除雲端資料。主揪可自行刪除活動。
-- 菜單 OCR 使用本機瀏覽器的 Tesseract.js，支援繁體中文與英文。照片經辨識、校對並確認後，品項才會加入點餐選單；不需 AI 金鑰。細節見 [菜單辨識](menu-recognition.md)。
+- 菜單優先使用已啟用的雲端 AI，未啟用或無法使用時退回瀏覽器本機 PP-OCRv5 mobile。照片經辨識、校對並確認後，品項才會加入點餐選單；本機辨識不需 AI 金鑰。細節見 [菜單辨識](menu-recognition.md)。
 
 ## 官方文件
 

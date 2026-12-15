@@ -24,7 +24,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
   if (!response.ok && !response.headers.get('Content-Type')?.includes('application/json')) {
     const hint = local
-      ? '請確認 pnpm dev 已啟動前後端；分開啟動時，後端需執行 pnpm dev:api（8787 埠）'
+      ? '請確認 pnpm dev 已啟動前後端；分開啟動時，後端需執行 pnpm dev:api（8888 埠）'
       : '請稍後重試，並檢查 Cloudflare Worker 的執行日誌'
     throw new CloudError(response.status, `API 連線失敗（HTTP ${response.status}）。${hint}`)
   }

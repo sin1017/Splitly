@@ -19,6 +19,7 @@ test('deploy config reads build environment values without changing the tracked 
   fixture(async (root) => {
     const path = await generateCloudflareConfig('deploy', { root, env: { SPLITLY_D1_DATABASE_ID: example } })
     assert.equal(JSON.parse(await readFile(path)).d1_databases[0].database_id, example)
+    assert.equal(JSON.parse(await readFile(path)).keep_vars, true)
     assert.equal((await readFile(join(root, 'wrangler.jsonc'), 'utf8')).includes(example), false)
   }))
 test('deployment fails closed when the resource ID is missing', () =>
@@ -127,4 +128,78 @@ test('deployment never runs Wrangler when .env has no real database ID', () =>
       )
       assert.equal(calls.length, 0)
     }
+  }))
+
+test('deployment uploads only the AI key as a private temporary secret and removes it afterwards', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    const { stat } = await import('node:fs/promises')
+    let secretFile
+    await runCloudflareCommand('deploy', {
+      root,
+      env: {
+        SPLITLY_D1_DATABASE_ID: example,
+        OPENAI_API_KEY: 'test-build-key',
+        UNRELATED_SECRET: 'do-not-upload',
+      },
+      run: async (args) => {
+        assert.equal(args.includes('test-build-key'), false)
+        if (args[0] !== 'deploy') return
+        secretFile = args[args.indexOf('--secrets-file') + 1]
+        assert.deepEqual(JSON.parse(await readFile(secretFile)), { OPENAI_API_KEY: 'test-build-key' })
+        assert.equal((await stat(secretFile)).mode & 0o777, 0o600)
+        assert.equal(
+          (await readFile(join(root, 'wrangler.deploy.json'), 'utf8')).includes('test-build-key'),
+          false,
+        )
+      },
+    })
+    assert.ok(secretFile)
+    await assert.rejects(readFile(secretFile), { code: 'ENOENT' })
+  }))
+
+test('failed publication also removes the temporary API key file', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    await writeFile(join(root, '.env'), `SPLITLY_D1_DATABASE_ID=${example}\nOPENAI_API_KEY=test-local-key\n`)
+    let secretFile
+    await assert.rejects(
+      runCloudflareCommand('deploy', {
+        root,
+        env: {},
+        run: async (args) => {
+          if (args[0] !== 'deploy') return
+          secretFile = args[args.indexOf('--secrets-file') + 1]
+          assert.deepEqual(JSON.parse(await readFile(secretFile)), { OPENAI_API_KEY: 'test-local-key' })
+          throw new Error('publication failed')
+        },
+      }),
+      /publication failed/,
+    )
+    await assert.rejects(readFile(secretFile), { code: 'ENOENT' })
+  }))
+
+test('build AI settings propagate to runtime and reject misspelled confirmation before deploying', () =>
+  fixture(async (root) => {
+    const { runCloudflareCommand } = await import('./cloudflare-command.mjs')
+    const env = {
+      SPLITLY_D1_DATABASE_ID: example,
+      MENU_AI_FREE_ONLY_CONFIRMED: 'false',
+      MENU_AI_DAILY_LIMIT: '8',
+      OPENAI_MENU_MODEL: 'test-model',
+    }
+    const config = JSON.parse(await readFile(await generateCloudflareConfig('deploy', { root, env })))
+    assert.equal(config.vars.MENU_AI_FREE_ONLY_CONFIRMED, 'false')
+    assert.equal(config.vars.MENU_AI_DAILY_LIMIT, '8')
+    assert.equal(config.vars.OPENAI_MENU_MODEL, 'test-model')
+    const calls = []
+    await assert.rejects(
+      runCloudflareCommand('deploy', {
+        root,
+        env: { ...env, MENU_AI_FREE_ONLY_CONFIRMED: 'ture' },
+        run: async (args) => calls.push(args),
+      }),
+      /true 或 false/,
+    )
+    assert.equal(calls.length, 0)
   }))
